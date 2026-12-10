@@ -15,7 +15,7 @@ class ChatScreen extends StatefulWidget {
 class _ChatScreenState extends State<ChatScreen> {
   final _input = TextEditingController();
   final _store = ChatHistoryStore();
-  final _ai = GeminiChatService();
+  GeminiChatService? _ai;
   final List<ChatMessage> _messages = [];
   String? _sessionId;
   bool _sending = false;
@@ -35,7 +35,8 @@ class _ChatScreenState extends State<ChatScreen> {
     try {
       final savedUser = await _store.addMessage(sessionId: _sessionId, text: text, role: 'user');
       _sessionId = savedUser.id;
-      final answer = await _ai.reply(previous, text);
+      _ai ??= GeminiChatService();
+      final answer = await _ai!.reply(previous, text);
       await _store.addMessage(sessionId: _sessionId, text: answer, role: 'model');
       if (mounted) setState(() => _messages.add(ChatMessage(text: answer, role: 'model', createdAt: DateTime.now())));
     } catch (error) {
