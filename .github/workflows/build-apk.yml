@@ -24,6 +24,32 @@ jobs:
       - name: Generate Android project files
         run: flutter create --platforms=android --project-name avantika_ai .
 
+      - name: Add microphone and speech recognition permissions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+          path = Path("android/app/src/main/AndroidManifest.xml")
+          tree = ET.parse(path)
+          root = tree.getroot()
+          ns = "{http://schemas.android.com/apk/res/android}"
+          existing = {node.attrib.get(ns + "name") for node in root.findall("uses-permission")}
+          for name in ["android.permission.INTERNET", "android.permission.RECORD_AUDIO"]:
+              if name not in existing:
+                  node = ET.Element("uses-permission")
+                  node.set(ns + "name", name)
+                  root.insert(0, node)
+          queries = root.find("queries")
+          if queries is None:
+              queries = ET.Element("queries")
+              root.insert(0, queries)
+          intent = ET.SubElement(queries, "intent")
+          action = ET.SubElement(intent, "action")
+          action.set(ns + "name", "android.speech.RecognitionService")
+          tree.write(path, encoding="utf-8", xml_declaration=True)
+          PY
+
       - name: Install dependencies
         run: flutter pub get
 
