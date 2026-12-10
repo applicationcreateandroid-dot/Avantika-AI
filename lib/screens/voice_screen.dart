@@ -17,7 +17,7 @@ class VoiceScreen extends StatefulWidget {
 class _VoiceScreenState extends State<VoiceScreen> {
   final _speech = stt.SpeechToText();
   final _tts = FlutterTts();
-  final _ai = GeminiChatService();
+  GeminiChatService? _ai;
   bool _ready = false, _listening = false, _thinking = false;
   String _heard = 'Tap the microphone and speak.';
   String _answer = '';
@@ -38,7 +38,8 @@ class _VoiceScreenState extends State<VoiceScreen> {
     if (!FirebaseBootstrap.isReady) { if (mounted) setState(() => _answer = 'Firebase setup is required to get AI replies.'); return; }
     setState(() => _thinking = true);
     try {
-      final reply = await _ai.reply(const <ChatMessage>[], question);
+      _ai ??= GeminiChatService();
+      final reply = await _ai!.reply(const <ChatMessage>[], question);
       if (!mounted) return;
       setState(() => _answer = reply);
       await _tts.setLanguage('hi-IN');
