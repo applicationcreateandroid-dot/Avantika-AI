@@ -82,6 +82,8 @@ class _BottomNav extends StatelessWidget {
       ),
     )),
   ));
+  }
+}
 
 class _NavItem extends StatelessWidget {
   const _NavItem({required this.icon, required this.label, required this.active, required this.onTap});
