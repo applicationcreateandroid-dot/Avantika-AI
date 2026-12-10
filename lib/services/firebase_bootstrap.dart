@@ -12,7 +12,7 @@ class FirebaseBootstrap {
       await Firebase.initializeApp();
       await FirebaseAppCheck.instance.activate(
         providerAndroid: kDebugMode
-          ? const AndroidDebugProvider()
+          ? AndroidDebugProvider()
           : const AndroidPlayIntegrityProvider(),
       );
       isReady = true;
