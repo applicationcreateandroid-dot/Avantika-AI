@@ -86,3 +86,7 @@ Open Chat and tap the globe/search icon. Enter a question or choose a suggested 
 
 ## Music Control (MVP)
 Chat > Music Control opens YouTube Music, Spotify and JioSaavn, and lets you search for a song, artist or album before handing off to the selected service. Voice shortcuts such as “open Spotify”, “YouTube Music kholo” and “music kholo” open a supported music service. Playback itself remains inside the selected music app; direct system play/pause/next/previous media-session controls are not included yet. App-link behavior needs testing on the target Android phone.
+
+
+## Document AI (MVP)
+Open Chat and tap the document icon. Import a PDF, TXT, Markdown or CSV file (maximum 20 MB), enter a question, and tap **Ask Avantika**. PDF text is extracted on-device; text files are read locally. Extracted text is sent to Firebase AI Logic/Gemini only when you tap Ask Avantika. For very long documents, only the first 60,000 characters are sent. Scanned/image-only PDF OCR and DOCX are not supported in this MVP. Firebase setup and internet access are required; validate file permissions and PDF extraction on the target Android phone.
