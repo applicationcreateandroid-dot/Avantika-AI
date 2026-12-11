@@ -30,6 +30,14 @@ class PhoneCommandService {
       return _open(Uri(scheme: 'tel', path: ''), 'Phone dialer खोलने की कोशिश कर रहा हूँ।');
     }
 
+    final targetedMessage = _extractTargetedWhatsApp(rawCommand);
+    if (targetedMessage != null) {
+      final uri = Uri.https('wa.me', '/${targetedMessage.number}',
+          {'text': targetedMessage.message});
+      return _open(uri,
+          'WhatsApp में चुने हुए नंबर के लिए message तैयार है। नंबर और message जाँचकर Send दबाएँ।');
+    }
+
     final whatsappText = _extractMessage(rawCommand);
     if (whatsappText != null) {
       final uri = Uri.https('wa.me', '/', {'text': whatsappText});
@@ -46,6 +54,26 @@ class PhoneCommandService {
 
   static bool _hasAny(String value, List<String> phrases) =>
       phrases.any(value.contains);
+
+  // Supported examples:
+  // "WhatsApp 919876543210 message Hello"
+  // "WhatsApp par 919876543210 ko message bhejo Hello"
+  static _WhatsAppMessage? _extractTargetedWhatsApp(String raw) {
+    final patterns = [
+      RegExp(r'whatsapp\s+(?:par\s+)?(\+?[0-9][0-9 ()-]{5,}[0-9])\s+(?:ko\s+)?(?:message|msg)\s+(?:bhejo\s+)?(.+)', caseSensitive: false),
+      RegExp(r'whatsapp\s+(?:par\s+)?(\+?[0-9][0-9 ()-]{5,}[0-9])\s+ko\s+message\s+bhejo\s+(.+)', caseSensitive: false),
+    ];
+    for (final pattern in patterns) {
+      final match = pattern.firstMatch(raw.trim());
+      if (match == null) continue;
+      final number = match.group(1)!.replaceAll(RegExp(r'[^0-9]'), '');
+      final message = match.group(2)!.trim();
+      if (number.length >= 8 && message.isNotEmpty) {
+        return _WhatsAppMessage(number, message);
+      }
+    }
+    return null;
+  }
 
   static String? _extractMessage(String raw) {
     final lower = raw.toLowerCase();
@@ -74,4 +102,10 @@ class PhoneCommandService {
       return 'App नहीं खुल पाया। संबंधित app install है और Android link खोलने की अनुमति है, यह जाँचें।';
     }
   }
+}
+
+class _WhatsAppMessage {
+  const _WhatsAppMessage(this.number, this.message);
+  final String number;
+  final String message;
 }
