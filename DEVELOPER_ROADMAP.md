@@ -20,7 +20,7 @@ This roadmap tracks the 15 advanced modules approved for Avantika AI. The existi
 | 4 | Vision AI | Camera/image understanding with explicit camera permission | Planned |
 | 5 | Live Translator | Speech/text translation between supported languages | Planned |
 | 6 | Internet Research | Web search and sourced summaries | Planned |
-| 7 | Smart Reminder | Local reminders, alarms/notifications and scheduling permissions | Initial version added; device test pending |
+| 7 | Smart Reminder | Local one-time and daily/weekly repeating alarms with notifications | UI + voice one-time reminders implemented; device test pending |
 | 8 | Music Control | Media playback controls and supported app intents | Planned |
 | 9 | Document AI | Import, read, summarize and explain PDFs/documents | Planned |
 | 10 | Smart Home | Optional integration with user-authorized smart-home services | Planned |
