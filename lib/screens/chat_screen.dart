@@ -7,7 +7,7 @@ import '../services/gemini_chat_service.dart';
 const _cyan = Color(0xFF55D9F5);
 const _blue = Color(0xFF548CFF);
 const _purple = Color(0xFF9A78FF);
-const _glass = Color(0xCC18233A);
+const _glassColor = Color(0xCC18233A);
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key});
@@ -51,7 +51,7 @@ class _ChatScreenState extends State<ChatScreen> {
     ClipRRect(borderRadius: BorderRadius.circular(radius), child: BackdropFilter(
       filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
       child: Container(padding: padding, decoration: BoxDecoration(
-        color: _glass, borderRadius: BorderRadius.circular(radius),
+        color: _glassColor, borderRadius: BorderRadius.circular(radius),
         border: Border.all(color: Colors.white.withOpacity(.12)),
       ), child: child),
     ));
@@ -106,7 +106,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
                 decoration: BoxDecoration(
                   gradient: mine ? LinearGradient(colors: [_blue.withOpacity(.9), const Color(0xFF315B9A).withOpacity(.9)]) : null,
-                  color: mine ? null : _glass,
+                  color: mine ? null : _glassColor,
                   borderRadius: BorderRadius.only(
                     topLeft: const Radius.circular(19), topRight: const Radius.circular(19),
                     bottomLeft: Radius.circular(mine ? 19 : 5), bottomRight: Radius.circular(mine ? 5 : 19),
