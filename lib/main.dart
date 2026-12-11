@@ -205,43 +205,95 @@ class _AssistantOrbState extends State<_AssistantOrb>
       animation: _spin,
       builder: (context, child) {
         final angle = _spin.value * 2 * 3.141592653589793;
-        final pulse = 1 + 0.035 * (0.5 + 0.5 * 
+        final pulse = 1 + 0.035 * (0.5 + 0.5 *
             (1 - ((_spin.value * 2) % 2 - 1).abs()));
         return Stack(alignment: Alignment.center, children: [
+          // Soft galaxy halo behind the energy core.
+          Container(
+            width: 190,
+            height: 190,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(colors: [
+                _blue.withOpacity(.16),
+                _purple.withOpacity(.10),
+                Colors.transparent,
+              ]),
+              boxShadow: [
+                BoxShadow(color: _purple.withOpacity(.18), blurRadius: 42, spreadRadius: 8),
+              ],
+            ),
+          ),
+          // First tilted orbital path.
+          Transform.rotate(
+            angle: angle,
+            child: Transform.scale(
+              scaleY: .43,
+              child: Container(
+                width: 210,
+                height: 210,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: _cyan.withOpacity(.72), width: 1.5),
+                  boxShadow: [BoxShadow(color: _cyan.withOpacity(.22), blurRadius: 14)],
+                ),
+              ),
+            ),
+          ),
+          // Counter-rotating purple orbital path.
+          Transform.rotate(
+            angle: -angle * .72,
+            child: Transform.scale(
+              scaleY: .58,
+              child: Container(
+                width: 190,
+                height: 190,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: _purple.withOpacity(.72), width: 1.4),
+                ),
+              ),
+            ),
+          ),
+          // Outer energy ring with moving satellites.
           Transform.rotate(
             angle: angle,
             child: Container(
-              width: 208,
-              height: 208,
+              width: 204,
+              height: 204,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: _cyan.withOpacity(.35), width: 1.5),
-                boxShadow: [BoxShadow(color: _blue.withOpacity(.18), blurRadius: 38, spreadRadius: 9)],
+                border: Border.all(color: _blue.withOpacity(.34), width: 1.2),
               ),
-              child: Stack(children: [
-                const Positioned(top: 14, left: 98, child: _OrbDot()),
-                const Positioned(bottom: 14, right: 98, child: _OrbDot()),
+              child: Stack(children: const [
+                Positioned(top: 12, left: 96, child: _OrbDot()),
+                Positioned(bottom: 12, right: 96, child: _OrbDot()),
               ]),
             ),
           ),
           Transform.rotate(
             angle: -angle * 1.35,
             child: Container(
-              width: 174,
-              height: 174,
+              width: 158,
+              height: 158,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: _purple.withOpacity(.45), width: 1.5),
-                gradient: RadialGradient(colors: [_purple.withOpacity(.2), _blue.withOpacity(.08), Colors.transparent]),
+                border: Border.all(color: _purple.withOpacity(.48), width: 1.3),
+                gradient: RadialGradient(colors: [
+                  _purple.withOpacity(.16),
+                  _blue.withOpacity(.06),
+                  Colors.transparent,
+                ]),
               ),
               child: const Align(alignment: Alignment.topCenter, child: _OrbDot()),
             ),
           ),
+          // Glowing central AI energy sphere.
           Transform.scale(
             scale: pulse,
             child: Container(
-              width: 132,
-              height: 132,
+              width: 124,
+              height: 124,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: const LinearGradient(
@@ -250,18 +302,62 @@ class _AssistantOrbState extends State<_AssistantOrb>
                   colors: [_cyan, _blue, _purple],
                 ),
                 boxShadow: [
-                  BoxShadow(color: _cyan.withOpacity(.38), blurRadius: 36, spreadRadius: 3),
-                  BoxShadow(color: _purple.withOpacity(.22), blurRadius: 48, spreadRadius: 5),
+                  BoxShadow(color: _cyan.withOpacity(.42), blurRadius: 34, spreadRadius: 3),
+                  BoxShadow(color: _purple.withOpacity(.28), blurRadius: 48, spreadRadius: 6),
                 ],
               ),
-              child: Transform.rotate(
-                angle: angle,
-                child: const Icon(Icons.auto_awesome_rounded, color: _bg, size: 54),
-              ),
+              child: Stack(alignment: Alignment.center, children: [
+                Container(
+                  width: 92,
+                  height: 92,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white.withOpacity(.28), width: 1),
+                    gradient: RadialGradient(colors: [
+                      Colors.white.withOpacity(.30),
+                      Colors.transparent,
+                    ]),
+                  ),
+                ),
+                Transform.rotate(
+                  angle: -angle,
+                  child: const Icon(Icons.auto_awesome_rounded, color: _bg, size: 51),
+                ),
+              ]),
+            ),
+          ),
+          // Tiny orbiting star points.
+          Transform.rotate(
+            angle: angle * 1.6,
+            child: const SizedBox(
+              width: 218,
+              height: 218,
+              child: Stack(children: [
+                Positioned(left: 25, top: 48, child: _OrbStar(size: 4)),
+                Positioned(right: 22, bottom: 48, child: _OrbStar(size: 5)),
+                Positioned(right: 42, top: 20, child: _OrbStar(size: 3)),
+                Positioned(left: 48, bottom: 20, child: _OrbStar(size: 3)),
+              ]),
             ),
           ),
         ]);
       },
+    ),
+  );
+}
+
+class _OrbStar extends StatelessWidget {
+  const _OrbStar({required this.size});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: Colors.white.withOpacity(.9),
+      boxShadow: [BoxShadow(color: _cyan.withOpacity(.9), blurRadius: 9, spreadRadius: 1)],
     ),
   );
 }
