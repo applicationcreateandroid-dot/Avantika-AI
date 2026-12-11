@@ -62,7 +62,7 @@ class PhoneCommandService {
   }
 
   static String? _extractPhoneNumber(String raw) {
-    final match = RegExp(r'\\+?[0-9][0-9 ()-]{5,}[0-9]').firstMatch(raw);
+    final match = RegExp(r'\+?[0-9][0-9 ()-]{5,}[0-9]').firstMatch(raw);
     return match?.group(0)?.replaceAll(RegExp(r'[^0-9+]'), '');
   }
 
