@@ -43,10 +43,16 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _page = 0;
+  bool _voiceOpen = false;
   int get _navSelection => _page == 0 ? 0 : _page == 1 ? 1 : _page == 2 ? 3 : 4;
 
   Future<void> _openVoice() async {
-    showModalBottomSheet<void>(
+    if (_voiceOpen) {
+      Navigator.of(context).pop();
+      return;
+    }
+    setState(() => _voiceOpen = true);
+    await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -61,6 +67,7 @@ class _MainShellState extends State<MainShell> {
         child: const SafeArea(child: VoiceScreen()),
       ),
     );
+    if (mounted) setState(() => _voiceOpen = false);
   }
 
   @override
@@ -84,7 +91,7 @@ class _MainShellState extends State<MainShell> {
         const Positioned(bottom: -130, left: -110, child: _GlowBlob(color: _blue, size: 270)),
         SafeArea(child: IndexedStack(index: _page, children: pages)),
       ]),
-      bottomNavigationBar: _BottomNav(selected: _navSelection, onSelect: (v) {
+      bottomNavigationBar: _BottomNav(selected: _navSelection, voiceActive: _voiceOpen, onSelect: (v) {
         if (v == 2) { _openVoice(); return; }
         setState(() => _page = v == 0 ? 0 : v == 1 ? 1 : v == 3 ? 2 : 3);
       }),
@@ -100,8 +107,10 @@ class _GlowBlob extends StatelessWidget {
 }
 
 class _BottomNav extends StatelessWidget {
-  const _BottomNav({required this.selected, required this.onSelect});
-  final int selected; final ValueChanged<int> onSelect;
+  const _BottomNav({required this.selected, required this.voiceActive, required this.onSelect});
+  final int selected;
+  final bool voiceActive;
+  final ValueChanged<int> onSelect;
   @override
   Widget build(BuildContext context) => SafeArea(top: false, child: Padding(
     padding: const EdgeInsets.fromLTRB(12, 5, 12, 10),
@@ -111,7 +120,7 @@ class _BottomNav extends StatelessWidget {
         child: Row(children: [
           _NavItem(icon: Icons.home_rounded, label: 'Home', active: selected == 0, onTap: () => onSelect(0)),
           _NavItem(icon: Icons.chat_bubble_rounded, label: 'Chat', active: selected == 1, onTap: () => onSelect(1)),
-          Expanded(child: Center(child: Transform.translate(offset: const Offset(0, -9), child: GestureDetector(onTap: () => onSelect(2), child: Container(width: 62, height: 62, decoration: BoxDecoration(shape: BoxShape.circle, gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [_cyan, _blue, _purple]), boxShadow: [BoxShadow(color: _cyan.withOpacity(.32), blurRadius: 22, spreadRadius: 1)], border: Border.all(color: Colors.white.withOpacity(.7), width: 1.4)), child: const Icon(Icons.mic_rounded, color: _bg, size: 29)))))),
+          Expanded(child: Center(child: Transform.translate(offset: const Offset(0, -9), child: GestureDetector(onTap: () => onSelect(2), child: Container(width: 62, height: 62, decoration: BoxDecoration(shape: BoxShape.circle, gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [_cyan, _blue, _purple]), boxShadow: [BoxShadow(color: _cyan.withOpacity(.32), blurRadius: 22, spreadRadius: 1)], border: Border.all(color: Colors.white.withOpacity(.7), width: 1.4)), child: Icon(voiceActive ? Icons.pause_rounded : Icons.mic_rounded, color: _bg, size: 29)))))),
           _NavItem(icon: Icons.history_rounded, label: 'History', active: selected == 3, onTap: () => onSelect(3)),
           _NavItem(icon: Icons.settings_rounded, label: 'Settings', active: selected == 4, onTap: () => onSelect(4)),
         ]),
