@@ -74,6 +74,7 @@ class _SmartHomeScreenState extends State<SmartHomeScreen> {
     setState(() => _busy = true);
     try {
       await _service.toggle(id, !on);
+      if (mounted) setState(() => _busy = false);
       await _refresh();
     } catch (e) {
       if (mounted) { setState(() => _busy = false); _message('Control failed: $e'); }
