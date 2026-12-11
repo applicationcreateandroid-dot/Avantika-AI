@@ -8,7 +8,7 @@ class UserMemoryStore {
 
   static const _key = 'avantika_user_memory_v1';
 
-  static Future<String?> handleCommand(String raw) async {
+  static Future<int> savedNoteCount() async => (await _load()).length;\n\n  static Future<void> clearSavedNotes() async => _save([]);\n\n  static Future<String?> handleCommand(String raw) async {
     final text = raw.trim();
     final lower = text.toLowerCase();
 
