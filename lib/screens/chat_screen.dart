@@ -238,57 +238,6 @@ class _ChatScreenState extends State<ChatScreen> {
   Widget build(BuildContext context) => Column(children: [
     Padding(padding: const EdgeInsets.fromLTRB(18, 10, 18, 12), child: _glass(
       radius: 20,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-      child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
-        Container(width: 42, height: 42, decoration: const BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: LinearGradient(colors: [_cyan, _blue, _purple]),
-        ), child: const Icon(Icons.auto_awesome_rounded, color: Color(0xFF07101F))),
-        const SizedBox(width: 12),
-        const SizedBox(width: 145, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Avantika AI', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-          SizedBox(height: 3),
-          Row(children: [Icon(Icons.circle, color: Color(0xFF52E6A5), size: 7), SizedBox(width: 6), Text('Your AI companion', style: TextStyle(color: Colors.white60, fontSize: 11))]),
-        ])),
-        IconButton(
-          tooltip: 'Smart Home',
-          onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SmartHomeScreen())),
-          icon: const Icon(Icons.home_rounded, color: _cyan),
-        ),
-        IconButton(
-          tooltip: 'Document AI',
-          onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DocumentAiScreen())),
-          icon: const Icon(Icons.description_rounded, color: _cyan),
-        ),
-        IconButton(
-          tooltip: 'Music Control',
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const MusicControlScreen()),
-          ),
-          icon: const Icon(Icons.graphic_eq_rounded, color: _cyan),
-        ),
-        IconButton(
-          tooltip: 'Internet Research',
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const InternetResearchScreen()),
-          ),
-          icon: const Icon(Icons.travel_explore_rounded, color: _cyan),
-        ),
-        IconButton(
-          tooltip: 'Vision AI',
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const VisionScreen()),
-          ),
-          icon: const Icon(Icons.visibility_rounded, color: _cyan),
-        ),
-        IconButton(tooltip: 'Live Translator', onPressed: _openTranslator, icon: const Icon(Icons.translate_rounded, color: _cyan)),
-        IconButton(tooltip: 'Coding Assistant', onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CodingAssistantScreen())), icon: const Icon(Icons.code_rounded, color: _cyan)),
-        IconButton(tooltip: 'Security Center', onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SecurityCenterScreen())), icon: const Icon(Icons.shield_rounded, color: _cyan)),
-        IconButton(tooltip: 'Multi-Agent AI', onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MultiAgentScreen())), icon: const Icon(Icons.hub_rounded, color: _cyan)),
-      ])),
-    )),
-    Padding(padding: const EdgeInsets.fromLTRB(18, 10, 18, 12), child: _glass(
-      radius: 20,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       child: Row(children: [
         Container(width: 42, height: 42, decoration: const BoxDecoration(
