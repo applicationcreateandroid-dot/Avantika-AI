@@ -8,6 +8,7 @@ import '../services/firebase_bootstrap.dart';
 import '../services/gemini_chat_service.dart';
 import '../services/chat_history_store.dart';
 import '../services/phone_command_service.dart';
+import '../services/user_memory_store.dart';
 
 const _cyan = Color(0xFF55D9F5);
 const _blue = Color(0xFF548CFF);
@@ -212,6 +213,19 @@ class _VoiceScreenState extends State<VoiceScreen> {
 
   Future<void> _answerQuestion(String question) async {
     if (question.trim().isEmpty || _thinking) return;
+    final memoryReply = await UserMemoryStore.handleCommand(question);
+    if (memoryReply != null) {
+      if (mounted) setState(() { _heard = question; _answer = memoryReply; _speaking = true; });
+      await _saveVoiceMessage(question, 'user');
+      await _saveVoiceMessage(memoryReply, 'model');
+      try { await _speakText(memoryReply); } catch (_) {}
+      if (mounted) setState(() => _speaking = false);
+      if (mounted && _liveEnabled && _mode == 1) {
+        await Future<void>.delayed(const Duration(milliseconds: 450));
+        if (mounted && _liveEnabled && !_thinking) await _startListening();
+      }
+      return;
+    }
     final commandReply = await PhoneCommandService.handle(question);
     if (commandReply != null) {
       if (mounted) setState(() { _heard = question; _answer = commandReply; _speaking = true; });
