@@ -10,6 +10,8 @@ import 'internet_research_screen.dart';
 import 'music_control_screen.dart';
 import 'document_ai_screen.dart';
 import 'smart_home_screen.dart';
+import 'coding_assistant_screen.dart';
+import 'security_center_screen.dart';
 
 const _cyan = Color(0xFF55D9F5);
 const _blue = Color(0xFF548CFF);
@@ -169,7 +171,7 @@ class _ChatScreenState extends State<ChatScreen> {
     Padding(padding: const EdgeInsets.fromLTRB(18, 10, 18, 12), child: _glass(
       radius: 20,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-      child: Row(children: [
+      child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
         Container(width: 42, height: 42, decoration: const BoxDecoration(
           shape: BoxShape.circle,
           gradient: LinearGradient(colors: [_cyan, _blue, _purple]),
@@ -212,7 +214,9 @@ class _ChatScreenState extends State<ChatScreen> {
           icon: const Icon(Icons.visibility_rounded, color: _cyan),
         ),
         IconButton(tooltip: 'Live Translator', onPressed: _openTranslator, icon: const Icon(Icons.translate_rounded, color: _cyan)),
-      ]),
+        IconButton(tooltip: 'Coding Assistant', onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CodingAssistantScreen())), icon: const Icon(Icons.code_rounded, color: _cyan)),
+        IconButton(tooltip: 'Security Center', onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SecurityCenterScreen())), icon: const Icon(Icons.shield_rounded, color: _cyan)),
+      ])),
     )),
     Expanded(child: _messages.isEmpty
       ? Center(child: Padding(padding: const EdgeInsets.all(28), child: Column(mainAxisSize: MainAxisSize.min, children: [
