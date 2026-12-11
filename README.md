@@ -94,3 +94,6 @@ Open Chat and tap the document icon. Import a PDF, TXT, Markdown or CSV file (ma
 
 ## Smart Home (MVP)
 Open Chat and tap the home icon. Connect an existing Home Assistant instance using its server URL and a Long-Lived Access Token. The token is stored using platform secure storage. The screen lists supported light, switch, fan and input_boolean entities; each toggle asks for confirmation before calling the Home Assistant REST API. Use HTTPS outside a trusted local network. This is an optional integration: Avantika does not discover or control devices without a user-provided Home Assistant server and token. Test against your own Home Assistant instance and Android device.
+
+## Coding Assistant (MVP)
+Open Chat and tap the `</>` code icon. Choose Generate code, Explain code, Debug code, Review code or Write tests; select a programming language, describe the task and optionally paste existing code. Avantika sends the prompt and supplied code to Firebase AI Logic/Gemini only after you tap **Ask Avantika**. You can select and copy the result. This MVP does not compile, run or execute code, and generated code must be reviewed and tested before use. Never paste passwords, API keys, access tokens or other secrets. Firebase setup and internet access are required.
