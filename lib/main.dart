@@ -742,7 +742,7 @@ class _SmartReminderCardState extends State<SmartReminderCard> {
           TextField(controller: controller, autofocus: true, maxLength: 90,
             decoration: const InputDecoration(labelText: 'What should I remind you?')),
           const SizedBox(height: 8),
-          Text('\${selected.day.toString().padLeft(2, '0')}/\${selected.month.toString().padLeft(2, '0')}/\${selected.year}  •  \${TimeOfDay.fromDateTime(selected).format(context)}',
+          Text('${selected.day.toString().padLeft(2, '0')}/${selected.month.toString().padLeft(2, '0')}/${selected.year}  •  ${TimeOfDay.fromDateTime(selected).format(context)}',
             style: const TextStyle(color: _cyan, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           OutlinedButton.icon(
