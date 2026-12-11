@@ -82,3 +82,7 @@ Open Chat and tap the eye icon in the header. Choose Take a photo or Choose from
 
 ## Internet Research (MVP)
 Open Chat and tap the globe/search icon. Enter a question or choose a suggested topic, then tap **Research**. Avantika uses Firebase AI Logic with Gemini Google Search grounding to prepare a summary. When grounding data is returned, the screen displays the linked web sources, search queries, and Google's supplied Search suggestions widget. You can open source links or copy the summary. If no citations are returned, the app labels the response as an unverified AI answer. Internet access, your own Firebase project, model access and applicable quotas are required. Google Search grounding availability and usage terms can vary by provider and region; verify important claims from the sources. This MVP is not a general-purpose browser and has not yet been validated on a physical phone.
+
+
+## Music Control (MVP)
+Chat > Music Control opens YouTube Music, Spotify and JioSaavn, and lets you search for a song, artist or album before handing off to the selected service. Voice shortcuts such as “open Spotify”, “YouTube Music kholo” and “music kholo” open a supported music service. Playback itself remains inside the selected music app; direct system play/pause/next/previous media-session controls are not included yet. App-link behavior needs testing on the target Android phone.
