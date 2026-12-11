@@ -49,3 +49,5 @@ Settings > Hey Avantika lets you start or stop an Android microphone foreground 
 Wake listener build correction: Kotlin compile fixes applied; verify the newest Actions run before installing.
 
 Wake launch handoff: when a wake phrase was detected and the user taps the persistent notification to launch Avantika from a cold start, the app checks the saved detection flag and opens Voice Studio. This is not yet a fully hands-free background conversation; warm-app notification handoff still needs device validation.
+
+Wake-to-live-listening handoff: after the user taps the wake listener notification and Avantika opens with a saved wake detection, Voice Studio switches to Live Conversation mode and attempts to start speech recognition automatically. This requires microphone permission and an available Android speech-recognition provider. It is an app-launch handoff, not continuous background conversation while the app remains closed; validate on a physical device.
