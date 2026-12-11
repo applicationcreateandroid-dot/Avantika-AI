@@ -416,13 +416,18 @@ jobs:
                                       val id = call.argument<Int>("id") ?: 0
                                       val title = call.argument<String>("title") ?: "Reminder"
                                       val atMillis = call.argument<Long>("atMillis") ?: 0L
+                                      val repeatType = call.argument<String>("repeatType") ?: "none"
                                       val alarm = getSystemService(ALARM_SERVICE) as android.app.AlarmManager
                                       val intent = Intent(this, ReminderReceiver::class.java).apply {
                                           putExtra("id", id)
                                           putExtra("title", title)
                                       }
                                       val pending = PendingIntent.getBroadcast(this, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-                                      alarm.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, atMillis, pending)
+                                      when (repeatType) {
+                                          "daily" -> alarm.setInexactRepeating(android.app.AlarmManager.RTC_WAKEUP, atMillis, android.app.AlarmManager.INTERVAL_DAY, pending)
+                                          "weekly" -> alarm.setInexactRepeating(android.app.AlarmManager.RTC_WAKEUP, atMillis, 7L * android.app.AlarmManager.INTERVAL_DAY, pending)
+                                          else -> alarm.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, atMillis, pending)
+                                      }
                                       result.success(true)
                                   } catch (e: Exception) { result.error("REMINDER_FAILED", e.message, null) }
                               }
