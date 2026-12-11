@@ -84,6 +84,44 @@ jobs:
               }
           }
           '''))
+          (kotlin / "ReminderBootReceiver.kt").write_text(dedent('''\\
+          package com.example.avantika_ai
+          import android.app.AlarmManager
+          import android.app.PendingIntent
+          import android.content.BroadcastReceiver
+          import android.content.Context
+          import android.content.Intent
+          import org.json.JSONArray
+          class ReminderBootReceiver : BroadcastReceiver() {
+              override fun onReceive(context: Context, intent: Intent?) {
+                  if (intent?.action != Intent.ACTION_BOOT_COMPLETED && intent?.action != "android.intent.action.MY_PACKAGE_REPLACED") return
+                  val prefs = context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+                  val raw = prefs.getString("flutter.avantika_local_reminders", "[]") ?: "[]"
+                  val items = try { JSONArray(raw) } catch (_: Exception) { return }
+                  val alarm = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+                  val now = System.currentTimeMillis()
+                  for (i in 0 until items.length()) {
+                      val item = items.optJSONObject(i) ?: continue
+                      val id = item.optInt("id", 0)
+                      val title = item.optString("title", "Reminder")
+                      val atMillis = item.optLong("atMillis", 0L)
+                      val repeatType = item.optString("repeatType", "none")
+                      if (id == 0 || atMillis <= 0L) continue
+                      if (repeatType == "none" && atMillis <= now) continue
+                      val reminder = Intent(context, ReminderReceiver::class.java).apply {
+                          putExtra("id", id)
+                          putExtra("title", title)
+                      }
+                      val pending = PendingIntent.getBroadcast(context, id, reminder, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                      when (repeatType) {
+                          "daily" -> alarm.setInexactRepeating(AlarmManager.RTC_WAKEUP, if (atMillis > now) atMillis else now + 60000L, AlarmManager.INTERVAL_DAY, pending)
+                          "weekly" -> alarm.setInexactRepeating(AlarmManager.RTC_WAKEUP, if (atMillis > now) atMillis else now + 60000L, 7L * AlarmManager.INTERVAL_DAY, pending)
+                          else -> alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pending)
+                      }
+                  }
+              }
+          }
+          ''')) 
           main = next(Path("android/app/src/main/kotlin").rglob("MainActivity.kt"))
           main.write_text(dedent('''\
           package com.example.avantika_ai
@@ -148,6 +186,15 @@ jobs:
               intent = ET.SubElement(service, "intent-filter")
               action = ET.SubElement(intent, "action")
               action.set(ns+"name", "android.service.notification.NotificationListenerService")
+          if not any(r.attrib.get(ns+"name") == "com.example.avantika_ai.ReminderBootReceiver" for r in app.findall("receiver")):
+              receiver = ET.SubElement(app, "receiver")
+              receiver.set(ns+"name", "com.example.avantika_ai.ReminderBootReceiver")
+              receiver.set(ns+"enabled", "true")
+              receiver.set(ns+"exported", "true")
+              filt = ET.SubElement(receiver, "intent-filter")
+              for action_name in ["android.intent.action.BOOT_COMPLETED", "android.intent.action.MY_PACKAGE_REPLACED"]:
+                  action = ET.SubElement(filt, "action")
+                  action.set(ns+"name", action_name)
           tree.write(manifest, encoding="utf-8", xml_declaration=True)
           PY
 
@@ -459,7 +506,7 @@ jobs:
           root = tree.getroot()
           ns = "{http://schemas.android.com/apk/res/android}"
           perms = {p.attrib.get(ns+"name") for p in root.findall("uses-permission")}
-          for name in ["android.permission.POST_NOTIFICATIONS"]:
+          for name in ["android.permission.POST_NOTIFICATIONS", "android.permission.RECEIVE_BOOT_COMPLETED"]:
               if name not in perms:
                   p = ET.Element("uses-permission"); p.set(ns+"name", name); root.insert(0, p)
           app = root.find("application")
