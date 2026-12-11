@@ -13,6 +13,7 @@ import 'smart_home_screen.dart';
 import 'coding_assistant_screen.dart';
 import 'security_center_screen.dart';
 import 'multi_agent_screen.dart';
+import '../widgets/avantika_avatar.dart';
 
 const _cyan = Color(0xFF55D9F5);
 const _blue = Color(0xFF548CFF);
@@ -240,9 +241,7 @@ class _ChatScreenState extends State<ChatScreen> {
       radius: 20,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       child: Row(children: [
-        Container(width: 42, height: 42, decoration: const BoxDecoration(
-          shape: BoxShape.circle, gradient: LinearGradient(colors: [_cyan, _blue, _purple]),
-        ), child: const Icon(Icons.auto_awesome_rounded, color: Color(0xFF07101F))),
+        const AvantikaAvatar(size: 42),
         const SizedBox(width: 12),
         const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('Avantika AI', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
@@ -255,10 +254,7 @@ class _ChatScreenState extends State<ChatScreen> {
     )),
     Expanded(child: _messages.isEmpty
       ? Center(child: Padding(padding: const EdgeInsets.all(28), child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Container(width: 78, height: 78, decoration: BoxDecoration(shape: BoxShape.circle,
-            gradient: const LinearGradient(colors: [_cyan, _blue, _purple]),
-            boxShadow: [BoxShadow(color: _cyan.withOpacity(.25), blurRadius: 30, spreadRadius: 2)]),
-            child: const Icon(Icons.auto_awesome_rounded, color: Color(0xFF07101F), size: 38)),
+          const AvantikaAvatar(size: 78),
           const SizedBox(height: 18),
           const Text('What’s on your mind?', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
@@ -275,9 +271,7 @@ class _ChatScreenState extends State<ChatScreen> {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               if (!mine) ...[
-                Container(width: 30, height: 30, margin: const EdgeInsets.only(right: 8),
-                  decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [_cyan, _purple])),
-                  child: const Icon(Icons.auto_awesome_rounded, size: 16, color: Color(0xFF07101F))),
+                const Padding(padding: EdgeInsets.only(right: 8), child: AvantikaAvatar(size: 30)),
               ],
               Flexible(child: Container(
                 constraints: const BoxConstraints(maxWidth: 310),
