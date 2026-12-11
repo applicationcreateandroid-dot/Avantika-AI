@@ -10,6 +10,14 @@ class PhoneCommandService {
     final command = rawCommand.trim().toLowerCase();
     if (command.isEmpty) return null;
 
+    if (_hasAny(command, ['music kholo', 'open music', 'spotify kholo', 'open spotify', 'jiosaavn kholo', 'open jiosaavn', 'youtube music kholo', 'open youtube music', 'म्यूजिक खोलो', 'गाना चलाओ'])) {
+      final Uri musicUri = command.contains('spotify')
+          ? Uri.parse('https://open.spotify.com/')
+          : command.contains('jiosaavn')
+              ? Uri.parse('https://www.jiosaavn.com/')
+              : Uri.parse('https://music.youtube.com/');
+      return _open(musicUri, 'Music app खोल रहा हूँ। वहाँ अपना गाना चुनें और Play दबाएँ।');
+    }
     if (_hasAny(command, ['youtube kholo', 'open youtube', 'youtube open', 'यूट्यूब खोलो'])) {
       return _open(Uri(scheme: 'https', host: 'www.youtube.com'),
           'YouTube खोल रहा हूँ।');
