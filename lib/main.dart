@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'services/firebase_bootstrap.dart';
 import 'screens/chat_screen.dart';
@@ -824,6 +825,69 @@ class _NotificationAccessCardState extends State<NotificationAccessCard> {
     }
   }
 
+  Future<void> _prepareWhatsAppReply(Map<String, dynamic> item) async {
+    final controller = TextEditingController(
+      text: 'Thanks for your message. I will get back to you shortly.',
+    );
+    final title = (item['title'] ?? 'WhatsApp message').toString();
+    final message = (item['text'] ?? '').toString();
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: const Color(0xFF17243B),
+        title: const Text('Prepare WhatsApp reply'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: const TextStyle(color: _cyan, fontWeight: FontWeight.w700)),
+            if (message.isNotEmpty) ...[
+              const SizedBox(height: 7),
+              Text(message, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+            ],
+            const SizedBox(height: 12),
+            TextField(
+              controller: controller,
+              autofocus: true,
+              maxLines: 4,
+              decoration: const InputDecoration(
+                labelText: 'Your reply draft',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Copy the draft, open WhatsApp, review the recipient and message, then send it yourself.',
+              style: TextStyle(color: Colors.white54, fontSize: 11),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          FilledButton.icon(
+            onPressed: () async {
+              final draft = controller.text.trim();
+              if (draft.isEmpty) return;
+              await Clipboard.setData(ClipboardData(text: draft));
+              if (dialogContext.mounted) Navigator.pop(dialogContext);
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Reply copied. Open WhatsApp and review before sending.')),
+                );
+              }
+            },
+            icon: const Icon(Icons.copy_rounded),
+            label: const Text('Copy reply'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+  }
+
   @override
   Widget build(BuildContext context) => _GlassCard(child: Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -874,6 +938,15 @@ class _NotificationAccessCardState extends State<NotificationAccessCard> {
           Text(item['text'].toString(), maxLines: 2, overflow: TextOverflow.ellipsis,
             style: const TextStyle(color: Colors.white60, fontSize: 11)),
         Text((item['app'] ?? '').toString(), style: const TextStyle(color: _cyan, fontSize: 9)),
+        if ((item['app'] ?? '').toString().toLowerCase().contains('whatsapp'))
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () => _prepareWhatsAppReply(item),
+              icon: const Icon(Icons.reply_rounded, size: 16),
+              label: const Text('Prepare reply'),
+            ),
+          ),
       ],
       const SizedBox(height: 7),
       const Text('Privacy: previews stay on this phone. Avantika does not send them to the AI service or auto-reply. You can revoke access in Android Settings.',
