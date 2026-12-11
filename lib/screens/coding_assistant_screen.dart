@@ -7,7 +7,7 @@ import '../services/gemini_chat_service.dart';
 const _cyan = Color(0xFF55D9F5);
 const _blue = Color(0xFF548CFF);
 const _purple = Color(0xFF9A78FF);
-const _glass = Color(0xCC18233A);
+const _glassColor = Color(0xCC18233A);
 
 class CodingAssistantScreen extends StatefulWidget {
   const CodingAssistantScreen({super.key});
@@ -60,7 +60,7 @@ Give a practical answer in the user's language. For code generation or fixes, pr
       ClipRRect(borderRadius: BorderRadius.circular(20), child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
         child: Container(padding: padding, decoration: BoxDecoration(
-          color: _glass, borderRadius: BorderRadius.circular(20),
+          color: _glassColor, borderRadius: BorderRadius.circular(20),
           border: Border.all(color: Colors.white.withOpacity(.12)),
         ), child: child)));
 
