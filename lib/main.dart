@@ -10,6 +10,10 @@ import 'services/chat_history_store.dart';
 import 'screens/chat_screen.dart';
 import 'screens/voice_screen.dart';
 import 'screens/history_screen.dart';
+import 'screens/vision_screen.dart';
+import 'screens/internet_research_screen.dart';
+import 'screens/security_center_screen.dart';
+import 'screens/coding_assistant_screen.dart';
 import 'services/notification_access_service.dart';
 import 'services/wake_word_access_service.dart';
 import 'services/reminder_service.dart';
@@ -242,10 +246,10 @@ class HomeScreen extends StatelessWidget {
           final w = (box.maxWidth - 9) / 2;
           return Wrap(spacing: 9, runSpacing: 9, children: [
             SizedBox(width: w, child: _HomeFeature(icon: Icons.graphic_eq_rounded, title: 'Voice Mode', subtitle: 'Talk to Avantika', onTap: onVoiceTap)),
-            SizedBox(width: w, child: _HomeFeature(icon: Icons.camera_alt_rounded, title: 'Vision AI', subtitle: 'Understand images', onTap: onChatTap)),
-            SizedBox(width: w, child: _HomeFeature(icon: Icons.map_rounded, title: 'AMOLED Map', subtitle: 'Explore places', onTap: onChatTap)),
+            SizedBox(width: w, child: _HomeFeature(icon: Icons.camera_alt_rounded, title: 'Vision AI', subtitle: 'Understand images', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VisionScreen())))),
+            SizedBox(width: w, child: _HomeFeature(icon: Icons.map_rounded, title: 'Internet Research', subtitle: 'Search and explore topics', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const InternetResearchScreen())))),
             SizedBox(width: w, child: _HomeFeature(icon: Icons.tune_rounded, title: 'Aura Control', subtitle: 'Assistant settings', onTap: onSettingsTap)),
-            SizedBox(width: w, child: _HomeFeature(icon: Icons.notifications_active_rounded, title: 'Notifications', subtitle: 'Notification AI', onTap: onSettingsTap)),
+            SizedBox(width: w, child: _HomeFeature(icon: Icons.notifications_active_rounded, title: 'Security Center', subtitle: 'Privacy and notification access', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SecurityCenterScreen())))),
             SizedBox(width: w, child: _HomeFeature(icon: Icons.palette_rounded, title: 'Home theme', subtitle: 'Choose Orb style', onTap: onSettingsTap)),
           ]);
         }),
@@ -259,9 +263,9 @@ class HomeScreen extends StatelessWidget {
         const Text('QUICK DIRECTIVES', style: TextStyle(color: Colors.white70, fontSize: 11, letterSpacing: 1.5, fontWeight: FontWeight.w800)),
         const SizedBox(height: 9),
         SizedBox(height: 104, child: ListView(scrollDirection: Axis.horizontal, children: [
-          _HomeDirective(icon: Icons.auto_awesome_rounded, title: 'Deep Research', onTap: onChatTap),
-          _HomeDirective(icon: Icons.image_search_rounded, title: 'Image Search', onTap: onChatTap),
-          _HomeDirective(icon: Icons.code_rounded, title: 'Coding AI', onTap: onChatTap),
+          _HomeDirective(icon: Icons.auto_awesome_rounded, title: 'Deep Research', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const InternetResearchScreen()))),
+          _HomeDirective(icon: Icons.image_search_rounded, title: 'Vision AI', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VisionScreen()))),
+          _HomeDirective(icon: Icons.code_rounded, title: 'Coding AI', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CodingAssistantScreen()))),
           _HomeDirective(icon: Icons.translate_rounded, title: 'Translator', onTap: onChatTap),
         ])),
         const SizedBox(height: 16),
