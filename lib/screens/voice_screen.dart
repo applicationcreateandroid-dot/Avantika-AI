@@ -18,7 +18,7 @@ class _VoiceScreenState extends State<VoiceScreen> {
   final _speech = stt.SpeechToText();
   final _tts = FlutterTts();
   GeminiChatService? _ai;
-  bool _ready = false, _listening = false, _thinking = false;
+  bool _ready = false, _listening = false, _thinking = false, _speaking = false;
   String _heard = 'Tap the microphone and speak.';
   String _answer = '';
 
@@ -41,11 +41,12 @@ class _VoiceScreenState extends State<VoiceScreen> {
       _ai ??= GeminiChatService();
       final reply = await _ai!.reply(const <ChatMessage>[], question);
       if (!mounted) return;
-      setState(() => _answer = reply);
+      setState(() { _answer = reply; _speaking = true; });
       await _tts.setLanguage('hi-IN');
       await _tts.speak(reply);
+      if (mounted) setState(() => _speaking = false);
     } catch (e) { if (mounted) setState(() => _answer = 'Could not get a reply. Check Firebase setup and internet.'); }
-    finally { if (mounted) setState(() => _thinking = false); }
+    finally { if (mounted) setState(() { _thinking = false; _speaking = false; }); }
   }
 
   @override
@@ -64,13 +65,15 @@ class _VoiceScreenState extends State<VoiceScreen> {
     const SizedBox(height: 8),
     const Text('Voice conversation • Hindi / English', textAlign: TextAlign.center, style: TextStyle(color: Colors.white60)),
     const SizedBox(height: 38),
-    Center(child: GestureDetector(onTap: _toggleListen, child: Container(
-      width: 164, height: 164,
-      decoration: BoxDecoration(shape: BoxShape.circle, gradient: const LinearGradient(colors: [_cyan, _purple]), boxShadow: [BoxShadow(color: _cyan.withOpacity(.3), blurRadius: 38, spreadRadius: 4)]),
-      child: Icon(_listening ? Icons.stop_rounded : Icons.mic_rounded, color: const Color(0xFF080D1B), size: 70),
-    ))),
+    Center(child: GestureDetector(
+      onTap: _toggleListen,
+      child: _VoiceCore(
+        listening: _listening,
+        active: _listening || _thinking || _speaking,
+      ),
+    )),
     const SizedBox(height: 24),
-    Text(_listening ? 'Listening… tap to stop' : (_ready ? 'Ready' : 'Tap to start speaking'), textAlign: TextAlign.center, style: const TextStyle(color: _cyan, fontWeight: FontWeight.w700)),
+    Text(_listening ? 'Listening… tap to pause' : (_thinking ? 'Thinking…' : (_speaking ? 'Speaking…' : (_ready ? 'Ready' : 'Tap to start speaking'))), textAlign: TextAlign.center, style: const TextStyle(color: _cyan, fontWeight: FontWeight.w700)),
     const SizedBox(height: 18),
     _VoiceCard(title: 'You said', text: _heard),
     const SizedBox(height: 12),
@@ -78,6 +81,121 @@ class _VoiceScreenState extends State<VoiceScreen> {
     const SizedBox(height: 12),
     const Text('Mic tap starts listening. Background “Hey Avantika” wake-word support will be added with Android foreground service in a later update.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white54, fontSize: 12, height: 1.4)),
   ]);
+}
+
+
+class _VoiceCore extends StatefulWidget {
+  const _VoiceCore({required this.listening, required this.active, super.key});
+  final bool listening;
+  final bool active;
+
+  @override
+  State<_VoiceCore> createState() => _VoiceCoreState();
+}
+
+class _VoiceCoreState extends State<_VoiceCore>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _motion = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 4),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _motion.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 190,
+    height: 190,
+    child: AnimatedBuilder(
+      animation: _motion,
+      builder: (context, child) {
+        final a = _motion.value * 6.283185307;
+        final pulse = 1 + (widget.active ? .07 : .025) *
+            (0.5 + 0.5 * (1 - ((_motion.value * 2) % 2 - 1).abs()));
+        return Stack(alignment: Alignment.center, children: [
+          Transform.rotate(
+            angle: a,
+            child: Container(
+              width: 184,
+              height: 184,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: _cyan.withOpacity(.7), width: 1.5),
+                boxShadow: [BoxShadow(color: _cyan.withOpacity(.18), blurRadius: 22, spreadRadius: 3)],
+              ),
+            ),
+          ),
+          Transform.rotate(
+            angle: -a * .8,
+            child: Transform.scale(
+              scaleY: .52,
+              child: Container(
+                width: 164,
+                height: 164,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: _purple.withOpacity(.8), width: 1.5),
+                ),
+              ),
+            ),
+          ),
+          Transform.scale(
+            scale: pulse,
+            child: Container(
+              width: 116,
+              height: 116,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [_cyan, Color(0xFF548CFF), _purple],
+                ),
+                boxShadow: [
+                  BoxShadow(color: _cyan.withOpacity(widget.active ? .55 : .3), blurRadius: 36, spreadRadius: 5),
+                  BoxShadow(color: _purple.withOpacity(.3), blurRadius: 42, spreadRadius: 4),
+                ],
+              ),
+              child: Icon(
+                widget.listening ? Icons.graphic_eq_rounded : Icons.auto_awesome_rounded,
+                color: const Color(0xFF080D1B),
+                size: 52,
+              ),
+            ),
+          ),
+          Transform.rotate(
+            angle: a * 1.4,
+            child: const SizedBox(
+              width: 190,
+              height: 190,
+              child: Stack(children: [
+                Positioned(top: 14, left: 90, child: _VoiceStar()),
+                Positioned(bottom: 14, right: 90, child: _VoiceStar()),
+              ]),
+            ),
+          ),
+        ]);
+      },
+    ),
+  );
+}
+
+class _VoiceStar extends StatelessWidget {
+  const _VoiceStar();
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 7,
+    height: 7,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: Colors.white,
+      boxShadow: [BoxShadow(color: _cyan.withOpacity(.9), blurRadius: 12, spreadRadius: 1)],
+    ),
+  );
 }
 
 class _VoiceCard extends StatelessWidget {
