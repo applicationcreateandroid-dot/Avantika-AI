@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'services/firebase_bootstrap.dart';
 import 'screens/chat_screen.dart';
@@ -805,6 +806,47 @@ class _NotificationAccessCardState extends State<NotificationAccessCard> {
   bool _enabled = false;
   bool _loading = true;
   List<Map<String, dynamic>> _items = [];
+  final FlutterTts _notificationTts = FlutterTts();
+  String? _speakingKey;
+
+  @override
+  void dispose() {
+    _notificationTts.stop();
+    super.dispose();
+  }
+
+  Future<void> _readNotification(Map<String, dynamic> item) async {
+    final title = (item['title'] ?? item['app'] ?? 'Notification').toString();
+    final message = (item['text'] ?? '').toString();
+    final content = message.isEmpty ? title : '$title. $message';
+    final key = '${item['postTime'] ?? ''}:$title:$message';
+    try {
+      if (_speakingKey == key) {
+        await _notificationTts.stop();
+        if (mounted) setState(() => _speakingKey = null);
+        return;
+      }
+      await _notificationTts.stop();
+      await _notificationTts.setSpeechRate(0.48);
+      await _notificationTts.setVolume(1.0);
+      await _notificationTts.setPitch(1.0);
+      if (mounted) setState(() => _speakingKey = key);
+      _notificationTts.setCompletionHandler(() {
+        if (mounted) setState(() => _speakingKey = null);
+      });
+      _notificationTts.setCancelHandler(() {
+        if (mounted) setState(() => _speakingKey = null);
+      });
+      await _notificationTts.speak(content);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _speakingKey = null);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Read aloud is unavailable. Check your Android text-to-speech settings.')),
+        );
+      }
+    }
+  }
 
   @override
   void initState() {
@@ -938,6 +980,14 @@ class _NotificationAccessCardState extends State<NotificationAccessCard> {
           Text(item['text'].toString(), maxLines: 2, overflow: TextOverflow.ellipsis,
             style: const TextStyle(color: Colors.white60, fontSize: 11)),
         Text((item['app'] ?? '').toString(), style: const TextStyle(color: _cyan, fontSize: 9)),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton.icon(
+            onPressed: () => _readNotification(item),
+            icon: Icon(_speakingKey == '${item['postTime'] ?? ''}:${(item['title'] ?? item['app'] ?? 'Notification').toString()}:${(item['text'] ?? '').toString()}' ? Icons.stop_rounded : Icons.volume_up_rounded, size: 16),
+            label: Text(_speakingKey == '${item['postTime'] ?? ''}:${(item['title'] ?? item['app'] ?? 'Notification').toString()}:${(item['text'] ?? '').toString()}' ? 'Stop reading' : 'Read aloud'),
+          ),
+        ),
         if ((item['app'] ?? '').toString().toLowerCase().contains('whatsapp'))
           Align(
             alignment: Alignment.centerRight,
