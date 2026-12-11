@@ -64,7 +64,7 @@ class _MainShellState extends State<MainShell> {
       final detected = await WakeWordAccessService.wasDetected();
       if (!detected || !mounted) return;
       await WakeWordAccessService.clearDetected();
-      if (mounted) await _openVoice();
+      if (mounted) await _openVoice(autoListen: true);
     } catch (_) {
       // Wake-word support may be unavailable on older or unsupported devices.
     }
@@ -82,7 +82,7 @@ class _MainShellState extends State<MainShell> {
   }
   int get _navSelection => _page == 0 ? 0 : _page == 1 ? 1 : _page == 2 ? 3 : 4;
 
-  Future<void> _openVoice() async {
+  Future<void> _openVoice({bool autoListen = false}) async {
     if (_voiceOpen) {
       Navigator.of(context).pop();
       return;
@@ -100,7 +100,7 @@ class _MainShellState extends State<MainShell> {
           borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
           border: Border(top: BorderSide(color: Colors.white24)),
         ),
-        child: const SafeArea(child: VoiceScreen()),
+        child: SafeArea(child: VoiceScreen(autoListen: autoListen)),
       ),
     );
     if (mounted) setState(() => _voiceOpen = false);
