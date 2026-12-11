@@ -84,7 +84,7 @@ jobs:
               }
           }
           '''))
-          (kotlin / "ReminderBootReceiver.kt").write_text(dedent('''\\
+          (kotlin / "ReminderBootReceiver.kt").write_text(dedent('''\
           package com.example.avantika_ai
           import android.app.AlarmManager
           import android.app.PendingIntent
