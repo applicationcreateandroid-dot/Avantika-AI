@@ -17,6 +17,7 @@ import 'screens/coding_assistant_screen.dart';
 import 'services/notification_access_service.dart';
 import 'services/wake_word_access_service.dart';
 import 'services/reminder_service.dart';
+import 'widgets/avantika_avatar.dart';
 
 const _bg = Color(0xFF080D1B);
 const _panel = Color(0xFF17243B);
@@ -123,7 +124,7 @@ class _MainShellState extends State<MainShell> {
         backgroundColor: _bg,
         surfaceTintColor: Colors.transparent,
         title: Row(children: [
-          Container(width: 36, height: 36, decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [_cyan, _blue, _purple])), child: const Icon(Icons.auto_awesome, color: _bg, size: 20)),
+          const AvantikaAvatar(size: 36),
           const SizedBox(width: 10),
           const Text('Avantika', style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: .2)),
           const SizedBox(width: 5),
@@ -765,10 +766,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(18, 12, 18, 22), children: [
-    const Text('PERSONALISE', style: TextStyle(color: _cyan, fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.w800)),
-    const SizedBox(height: 7),
-    const Text('Settings', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
-    const SizedBox(height: 4),
+    Row(children: [
+      const AvantikaAvatar(size: 58),
+      const SizedBox(width: 14),
+      const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('AVANTIKA AI', style: TextStyle(color: Color(0xFFFF7188), fontSize: 10, letterSpacing: 1.8, fontWeight: FontWeight.w900)),
+        SizedBox(height: 4), Text('Settings', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+        SizedBox(height: 3), Text('Your personal AI companion', style: TextStyle(color: Colors.white54, fontSize: 11)),
+      ])),
+    ]),
+    const SizedBox(height: 12),
     const Text('Everything in its place. Make Avantika your own.', style: TextStyle(color: Colors.white54, fontSize: 12)),
     _section('Assistant', 'Choose how Avantika responds'),
     for (int i = 0; i < _modes.length; i++) ...[
