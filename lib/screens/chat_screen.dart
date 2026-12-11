@@ -158,6 +158,73 @@ class _ChatScreenState extends State<ChatScreen> {
     input.dispose();
   }
 
+  Future<void> _openTools() async {
+    await showModalBottomSheet<void>(
+      context: context, isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => SafeArea(child: Container(
+        constraints: BoxConstraints(maxHeight: MediaQuery.of(sheetContext).size.height * .72),
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
+        decoration: const BoxDecoration(
+          color: Color(0xFF101B30),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+          border: Border(top: BorderSide(color: Colors.white24)),
+        ),
+        child: SingleChildScrollView(child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min,
+          children: [
+            Center(child: Container(width: 38, height: 4, decoration: BoxDecoration(color: Colors.white30, borderRadius: BorderRadius.circular(4)))),
+            const SizedBox(height: 16),
+            const Text('AI Tools', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 5),
+            const Text('Choose a tool. All features are kept in one place.', style: TextStyle(color: Colors.white60, fontSize: 12)),
+            const SizedBox(height: 16),
+            GridView.count(
+              crossAxisCount: 2, shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 2.65,
+              children: [
+                _toolTile(sheetContext, Icons.home_rounded, 'Smart Home', () => const SmartHomeScreen()),
+                _toolTile(sheetContext, Icons.description_rounded, 'Document AI', () => const DocumentAiScreen()),
+                _toolTile(sheetContext, Icons.graphic_eq_rounded, 'Music Control', () => const MusicControlScreen()),
+                _toolTile(sheetContext, Icons.travel_explore_rounded, 'Internet Research', () => const InternetResearchScreen()),
+                _toolTile(sheetContext, Icons.visibility_rounded, 'Vision AI', () => const VisionScreen()),
+                _toolTile(sheetContext, Icons.code_rounded, 'Coding Assistant', () => const CodingAssistantScreen()),
+                _toolTile(sheetContext, Icons.shield_rounded, 'Security Center', () => const SecurityCenterScreen()),
+                _toolTile(sheetContext, Icons.hub_rounded, 'Multi-Agent AI', () => const MultiAgentScreen()),
+                _toolTile(sheetContext, Icons.translate_rounded, 'Live Translator', null, onTap: _openTranslator),
+              ],
+            ),
+          ],
+        )),
+      )),
+    );
+  }
+
+  Widget _toolTile(BuildContext sheetContext, IconData icon, String title, Widget Function()? page, {VoidCallback? onTap}) =>
+    Material(
+      color: Colors.white.withOpacity(.055), borderRadius: BorderRadius.circular(15),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(15),
+        onTap: () {
+          Navigator.pop(sheetContext);
+          if (onTap != null) {
+            onTap();
+          } else if (page != null) {
+            Navigator.of(context).push(MaterialPageRoute(builder: (_) => page()));
+          }
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          child: Row(children: [
+            Icon(icon, color: _cyan, size: 20), const SizedBox(width: 8),
+            Expanded(child: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700))),
+          ]),
+        ),
+      ),
+    );
+
   Widget _glass({required Widget child, EdgeInsets padding = const EdgeInsets.all(14), double radius = 22}) =>
     ClipRRect(borderRadius: BorderRadius.circular(radius), child: BackdropFilter(
       filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
@@ -219,6 +286,23 @@ class _ChatScreenState extends State<ChatScreen> {
         IconButton(tooltip: 'Security Center', onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SecurityCenterScreen())), icon: const Icon(Icons.shield_rounded, color: _cyan)),
         IconButton(tooltip: 'Multi-Agent AI', onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MultiAgentScreen())), icon: const Icon(Icons.hub_rounded, color: _cyan)),
       ])),
+    )),
+    Padding(padding: const EdgeInsets.fromLTRB(18, 10, 18, 12), child: _glass(
+      radius: 20,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      child: Row(children: [
+        Container(width: 42, height: 42, decoration: const BoxDecoration(
+          shape: BoxShape.circle, gradient: LinearGradient(colors: [_cyan, _blue, _purple]),
+        ), child: const Icon(Icons.auto_awesome_rounded, color: Color(0xFF07101F))),
+        const SizedBox(width: 12),
+        const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Avantika AI', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+          SizedBox(height: 3),
+          Row(children: [Icon(Icons.circle, color: Color(0xFF52E6A5), size: 7), SizedBox(width: 6), Text('Your AI companion', style: TextStyle(color: Colors.white60, fontSize: 11))]),
+        ])),
+        IconButton(tooltip: 'Open AI Tools', onPressed: _openTools,
+          icon: const Icon(Icons.grid_view_rounded, color: _cyan, size: 23)),
+      ]),
     )),
     Expanded(child: _messages.isEmpty
       ? Center(child: Padding(padding: const EdgeInsets.all(28), child: Column(mainAxisSize: MainAxisSize.min, children: [
