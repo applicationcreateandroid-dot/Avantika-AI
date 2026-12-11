@@ -214,7 +214,7 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 const Text('Hello, there ✨', style: TextStyle(color: Colors.white70, fontSize: 16)),
                 const SizedBox(height: 4),
-                Text('What shall we\\ndo today?', style: TextStyle(
+                Text('What shall we\ndo today?', style: TextStyle(
                   fontSize: compact ? 27 : 31, height: 1.13, fontWeight: FontWeight.w800, letterSpacing: -.6,
                 )),
                 SizedBox(height: compact ? 2 : 8),
