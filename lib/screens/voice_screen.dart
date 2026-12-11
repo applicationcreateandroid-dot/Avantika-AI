@@ -43,6 +43,9 @@ class _VoiceScreenState extends State<VoiceScreen> {
   final _speech = stt.SpeechToText();
   final _tts = FlutterTts();
   GeminiChatService? _ai;
+  final ChatHistoryStore _historyStore = ChatHistoryStore();
+  final List<ChatMessage> _voiceHistory = <ChatMessage>[];
+  String? _voiceSessionId;
   bool _ready = false, _listening = false, _thinking = false, _speaking = false;
   bool _busyStarting = false, _liveEnabled = false;
   String _heard = 'Tap the microphone and speak.';
@@ -58,6 +61,38 @@ class _VoiceScreenState extends State<VoiceScreen> {
     super.initState();
     _loadSettings();
     _loadVoices();
+    _loadVoiceHistory();
+  }
+
+  Future<void> _loadVoiceHistory() async {
+    try {
+      final sessions = await _historyStore.loadSessions();
+      final session = sessions.where((s) => s.title.startsWith('Voice: ')).firstOrNull;
+      if (session != null && mounted) {
+        setState(() {
+          _voiceSessionId = session.id;
+          _voiceHistory
+            ..clear()
+            ..addAll(session.messages);
+        });
+      }
+    } catch (_) {
+      // Voice can still work without saved history.
+    }
+  }
+
+  Future<void> _saveVoiceMessage(String text, String role) async {
+    try {
+      final saved = await _historyStore.addMessage(
+        sessionId: _voiceSessionId,
+        text: text,
+        role: role,
+      );
+      _voiceSessionId = saved.id;
+      if (_voiceHistory.length > 20) _voiceHistory.removeRange(0, _voiceHistory.length - 20);
+    } catch (_) {
+      // Do not block a voice reply if local history storage fails.
+    }
   }
 
   Future<void> _loadSettings() async {
@@ -178,7 +213,13 @@ class _VoiceScreenState extends State<VoiceScreen> {
     if (mounted) setState(() { _thinking = true; _listening = false; });
     try {
       _ai ??= GeminiChatService();
-      final reply = await _ai!.reply(const <ChatMessage>[], question);
+      final userMessage = ChatMessage(text: question.trim(), role: 'user', createdAt: DateTime.now());
+      _voiceHistory.add(userMessage);
+      await _saveVoiceMessage(question, 'user');
+      final reply = await _ai!.reply(_voiceHistory, question);
+      final assistantMessage = ChatMessage(text: reply, role: 'model', createdAt: DateTime.now());
+      _voiceHistory.add(assistantMessage);
+      await _saveVoiceMessage(reply, 'model');
       if (!mounted) return;
       setState(() { _answer = reply; _speaking = true; });
       await _speakText(reply);
