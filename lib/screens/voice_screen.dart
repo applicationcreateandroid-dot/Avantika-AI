@@ -49,14 +49,20 @@ class _VoiceScreenState extends State<VoiceScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) _toggleListen(); });
+  }
+
+  @override
   void dispose() { _speech.stop(); _tts.stop(); super.dispose(); }
 
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(24), children: [
     const SizedBox(height: 24),
-    const Text('Talk to Avantika', textAlign: TextAlign.center, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+    const Text('Talk to Avantika', textAlign: TextAlign.center, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
     const SizedBox(height: 8),
-    const Text('Hindi voice input • Spoken AI replies', textAlign: TextAlign.center, style: TextStyle(color: Colors.white60)),
+    const Text('Voice conversation • Hindi / English', textAlign: TextAlign.center, style: TextStyle(color: Colors.white60)),
     const SizedBox(height: 38),
     Center(child: GestureDetector(onTap: _toggleListen, child: Container(
       width: 164, height: 164,
@@ -70,7 +76,7 @@ class _VoiceScreenState extends State<VoiceScreen> {
     const SizedBox(height: 12),
     _VoiceCard(title: _thinking ? 'Avantika is thinking…' : 'Avantika replied', text: _answer.isEmpty ? 'Your answer will appear here.' : _answer),
     const SizedBox(height: 12),
-    const Text('Note: this works while the app is open. Background “Hey Avantika” wake-word listening is not included yet.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white54, fontSize: 12, height: 1.4)),
+    const Text('Mic tap starts listening. Background “Hey Avantika” wake-word support will be added with Android foreground service in a later update.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white54, fontSize: 12, height: 1.4)),
   ]);
 }
 
