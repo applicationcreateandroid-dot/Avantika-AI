@@ -90,3 +90,7 @@ Chat > Music Control opens YouTube Music, Spotify and JioSaavn, and lets you sea
 
 ## Document AI (MVP)
 Open Chat and tap the document icon. Import a PDF, TXT, Markdown or CSV file (maximum 20 MB), enter a question, and tap **Ask Avantika**. PDF text is extracted on-device; text files are read locally. Extracted text is sent to Firebase AI Logic/Gemini only when you tap Ask Avantika. For very long documents, only the first 60,000 characters are sent. Scanned/image-only PDF OCR and DOCX are not supported in this MVP. Firebase setup and internet access are required; validate file permissions and PDF extraction on the target Android phone.
+
+
+## Smart Home (MVP)
+Open Chat and tap the home icon. Connect an existing Home Assistant instance using its server URL and a Long-Lived Access Token. The token is stored using platform secure storage. The screen lists supported light, switch, fan and input_boolean entities; each toggle asks for confirmation before calling the Home Assistant REST API. Use HTTPS outside a trusted local network. This is an optional integration: Avantika does not discover or control devices without a user-provided Home Assistant server and token. Test against your own Home Assistant instance and Android device.
