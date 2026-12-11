@@ -24,7 +24,7 @@ This roadmap tracks the 15 advanced modules approved for Avantika AI. The existi
 | 8 | Music Control | Search songs and open supported music apps; direct playback controls remain planned | Music Hub MVP implemented; direct media-session controls and device validation pending |
 | 9 | Document AI | Import PDF/TXT/MD/CSV, extract text, summarize and answer document questions | MVP implemented; scanned PDF OCR, DOCX and device validation pending |
 | 10 | Smart Home | Optional Home Assistant API connection; discover and control lights, switches, fans and input booleans with confirmation | MVP implemented; server integration and device validation pending |
-| 11 | Coding Assistant | Explain, draft and review code | Planned |
+| 11 | Coding Assistant | Generate, explain, debug, review code and draft tests across common languages | MVP implemented; Firebase/model and device validation pending |
 | 12 | Notification AI | Optional notification access, user-controlled reading and reply actions where supported | Notification preview/read-aloud and consent-based WhatsApp AI reply drafts implemented; device test pending |
 | 13 | Security Center | Permission status, privacy explanations and safe settings shortcuts | Planned |
 | 14 | Multi-Agent AI | Task-specific internal agents coordinated by one assistant | Planned |
@@ -35,7 +35,7 @@ This roadmap tracks the 15 advanced modules approved for Avantika AI. The existi
 1. Keep auditing the existing app and verify every APK build.
 2. Finish physical-device validation of Smart Voice, Phone Automation, Smart Reminder, Notification AI and the wake-phrase handoff.
 3. Expand Live Translator from text translation to optional voice/conversation translation.
-4. Continue remaining modules: Vision AI, Internet Research, Music Control, Document AI, Smart Home, Coding Assistant, Security Center and Multi-Agent AI.
+4. Continue remaining modules: Security Center and Multi-Agent AI; expand voice translation and validate implemented modules on-device.
 5. Add Facebook Messenger reply-draft support only where Android notification actions expose a supported reply path; never promise unrestricted messaging.
 6. Build and test after each meaningful change.
 
