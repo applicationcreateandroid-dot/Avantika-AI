@@ -64,7 +64,7 @@ class _VoiceScreenState extends State<VoiceScreen> {
     final p = await SharedPreferences.getInstance();
     if (!mounted) return;
     setState(() {
-      _mode = (p.getInt('voice_mode') ?? 0).clamp(0, 9);
+      _mode = (p.getInt('voice_mode') ?? 0).clamp(0, 9).toInt();
       _locale = p.getString('voice_locale') ?? 'hi_IN';
       _gender = p.getString('voice_gender') ?? 'default';
       _rate = p.getDouble('voice_rate') ?? .46;
