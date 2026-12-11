@@ -35,3 +35,6 @@ Voice input works only while the app is open and after microphone permission is 
 
 ## Security
 Never commit API keys, debug tokens, signing keys, or private credentials. The imported Firebase configuration file was not uploaded.
+
+## Phone Automation shortcuts
+A small set of voice shortcuts can open YouTube, WhatsApp, Facebook, Instagram, Maps, or the phone dialer through Android app links. A WhatsApp message command can prefill a draft; the user must select/check the recipient and press Send. A call command opens the dialer for confirmation. This does not provide background wake-word listening or unrestricted control of third-party apps.
