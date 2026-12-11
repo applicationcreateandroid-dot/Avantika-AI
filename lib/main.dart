@@ -113,7 +113,7 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
-    final pages = [HomeScreen(onChatTap: () => setState(() => _page = 1), onSettingsTap: () => setState(() => _page = 3), orbStyle: _orbStyle), const ChatScreen(), const HistoryScreen(), SettingsScreen(orbStyle: _orbStyle, onOrbStyleChanged: _setOrbStyle)];
+    final pages = [HomeScreen(onChatTap: () => setState(() => _page = 1), onSettingsTap: () => setState(() => _page = 3), onVoiceTap: _openVoice, orbStyle: _orbStyle), const ChatScreen(), const HistoryScreen(), SettingsScreen(orbStyle: _orbStyle, onOrbStyleChanged: _setOrbStyle)];
     return Scaffold(
       appBar: AppBar(
         backgroundColor: _bg,
@@ -184,122 +184,145 @@ class _NavItem extends StatelessWidget {
 }
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({
-    super.key,
-    required this.onChatTap,
-    required this.onSettingsTap,
-    required this.orbStyle,
-  });
-  final VoidCallback onChatTap;
-  final VoidCallback onSettingsTap;
+  const HomeScreen({super.key, required this.onChatTap, required this.onSettingsTap, required this.onVoiceTap, required this.orbStyle});
+  final VoidCallback onChatTap, onSettingsTap, onVoiceTap;
   final int orbStyle;
+  static const red = Color(0xFFFF3155);
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final compact = constraints.maxHeight < 700 || constraints.maxWidth < 360;
-      final horizontal = constraints.maxWidth < 380 ? 16.0 : 22.0;
-      return ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(horizontal, compact ? 10 : 16, horizontal, 34),
-        children: [
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('YOUR AI COMPANION', style: TextStyle(
-                  color: _cyan, letterSpacing: 2.2, fontSize: 10, fontWeight: FontWeight.w800,
-                )),
-                const SizedBox(height: 8),
-                const Text('Hello, there ✨', style: TextStyle(color: Colors.white70, fontSize: 16)),
-                const SizedBox(height: 4),
-                Text('What shall we\ndo today?', style: TextStyle(
-                  fontSize: compact ? 27 : 31, height: 1.13, fontWeight: FontWeight.w800, letterSpacing: -.6,
-                )),
-                SizedBox(height: compact ? 2 : 8),
-                Center(child: Transform.scale(
-                  scale: compact ? .88 : 1,
-                  child: _AssistantOrb(style: orbStyle),
-                )),
-                const SizedBox(height: 1),
-                const Center(child: Text('AVANTIKA IS READY', style: TextStyle(
-                  color: _cyan, fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.w800,
-                ))),
-                const SizedBox(height: 6),
-                const Center(child: Text('Tap the mic below to start talking', style: TextStyle(
-                  color: Colors.white54, fontSize: 12,
-                ))),
-                SizedBox(height: compact ? 18 : 24),
-                const Text('Quick access', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 10),
-                Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Expanded(child: _QuickTile(
-                    icon: Icons.chat_bubble_outline_rounded,
-                    title: 'Start chat',
-                    subtitle: 'Ask anything',
-                    color: _cyan,
-                    onTap: onChatTap,
-                  )),
-                  const SizedBox(width: 10),
-                  Expanded(child: _QuickTile(
-                    icon: Icons.auto_awesome_rounded,
-                    title: 'Smart help',
-                    subtitle: 'Ideas & answers',
-                    color: _purple,
-                    onTap: onChatTap,
-                  )),
-                ]),
-                const SizedBox(height: 10),
-                InkWell(
-                  onTap: onSettingsTap,
-                  borderRadius: BorderRadius.circular(18),
-                  child: _GlassCard(child: Row(children: [
-                    Container(
-                      width: 42, height: 42,
-                      decoration: BoxDecoration(
-                        color: _blue.withOpacity(.14),
-                        borderRadius: BorderRadius.circular(13),
-                      ),
-                      child: const Icon(Icons.tune_rounded, color: _cyan),
-                    ),
-                    const SizedBox(width: 12),
-                    const Expanded(child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Personalise in Settings', style: TextStyle(fontWeight: FontWeight.w800)),
-                        SizedBox(height: 3),
-                        Text('Orb styles, reminders, voice and notifications',
-                          style: TextStyle(color: Colors.white60, fontSize: 11)),
-                      ],
-                    )),
-                    const Icon(Icons.chevron_right_rounded, color: Colors.white54),
-                  ])),
-                ),
-                const SizedBox(height: 12),
-                const _GlassCard(child: Row(children: [
-                  Icon(Icons.translate_rounded, color: _cyan, size: 23),
-                  SizedBox(width: 13),
-                  Expanded(child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Hindi + English', style: TextStyle(fontWeight: FontWeight.w700)),
-                      SizedBox(height: 3),
-                      Text('Talk or type in the language you prefer.',
-                        style: TextStyle(color: Colors.white60, fontSize: 12)),
-                    ],
-                  )),
-                  Icon(Icons.check_circle_rounded, color: Color(0xFF52E6A5), size: 18),
-                ])),
-              ],
-            ),
-          ),
-        ],
-      );
-    },
-  );
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
+    final compact = c.maxHeight < 700 || c.maxWidth < 360;
+    final pad = c.maxWidth < 380 ? 14.0 : 20.0;
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: EdgeInsets.fromLTRB(pad, compact ? 8 : 14, pad, 30),
+      children: [
+        Row(children: [
+          const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('AVANTIKA AI', style: TextStyle(color: red, fontSize: 10, letterSpacing: 2.3, fontWeight: FontWeight.w900)),
+            SizedBox(height: 4), Text('Your personal AI companion', style: TextStyle(color: Colors.white54, fontSize: 11)),
+          ])),
+          _HomeIcon(icon: Icons.tune_rounded, onTap: onSettingsTap),
+          const SizedBox(width: 8),
+          _HomeIcon(icon: Icons.workspace_premium_rounded, onTap: onChatTap, active: true),
+        ]),
+        SizedBox(height: compact ? 12 : 18),
+        const Text('Hello!', textAlign: TextAlign.center, style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 3),
+        const Center(child: Text("I'm Avantika", style: TextStyle(color: Color(0xFFFF7188), fontSize: 14, fontWeight: FontWeight.w700))),
+        const SizedBox(height: 3),
+        const Center(child: Text('How can I help you today?', style: TextStyle(color: Colors.white60, fontSize: 11))),
+        Center(child: SizedBox(height: compact ? 214 : 246, child: Stack(alignment: Alignment.center, children: [
+          Container(width: 220, height: 220, decoration: BoxDecoration(shape: BoxShape.circle,
+            gradient: RadialGradient(colors: [red.withOpacity(.20), red.withOpacity(.06), Colors.transparent]),
+            boxShadow: [BoxShadow(color: red.withOpacity(.25), blurRadius: 42, spreadRadius: 5)])),
+          Container(width: 206, height: 206, decoration: BoxDecoration(shape: BoxShape.circle,
+            border: Border.all(color: red.withOpacity(.55), width: 1.5),
+            boxShadow: [BoxShadow(color: red.withOpacity(.18), blurRadius: 18)])),
+          Transform.scale(scale: compact ? .86 : .96, child: _AssistantOrb(style: orbStyle)),
+          Positioned(bottom: 4, child: Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+            decoration: BoxDecoration(color: const Color(0xFF160D18), borderRadius: BorderRadius.circular(30), border: Border.all(color: red.withOpacity(.5))),
+            child: const Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(Icons.circle, color: Color(0xFF52E6A5), size: 7), SizedBox(width: 6),
+              Text('AVANTIKA IS READY', style: TextStyle(fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w800)),
+            ]))),
+        ]))),
+        const SizedBox(height: 8),
+        InkWell(onTap: onChatTap, borderRadius: BorderRadius.circular(28), child: Container(
+          padding: const EdgeInsets.all(11), decoration: BoxDecoration(color: const Color(0xFF15151D), borderRadius: BorderRadius.circular(28), border: Border.all(color: Colors.white.withOpacity(.14))),
+          child: Row(children: [
+            const Icon(Icons.attach_file_rounded, color: Colors.white54, size: 19), const SizedBox(width: 10),
+            const Expanded(child: Text('Type a message...', style: TextStyle(color: Colors.white38, fontSize: 12))),
+            Container(width: 34, height: 34, decoration: const BoxDecoration(color: red, shape: BoxShape.circle), child: const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 19)),
+          ]))),
+        const SizedBox(height: 18),
+        const Text('MORE', style: TextStyle(color: Colors.white70, fontSize: 11, letterSpacing: 1.5, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 9),
+        LayoutBuilder(builder: (context, box) {
+          final w = (box.maxWidth - 9) / 2;
+          return Wrap(spacing: 9, runSpacing: 9, children: [
+            SizedBox(width: w, child: _HomeFeature(icon: Icons.graphic_eq_rounded, title: 'Voice Mode', subtitle: 'Talk to Avantika', onTap: onVoiceTap)),
+            SizedBox(width: w, child: _HomeFeature(icon: Icons.camera_alt_rounded, title: 'Vision AI', subtitle: 'Understand images', onTap: onChatTap)),
+            SizedBox(width: w, child: _HomeFeature(icon: Icons.map_rounded, title: 'AMOLED Map', subtitle: 'Explore places', onTap: onChatTap)),
+            SizedBox(width: w, child: _HomeFeature(icon: Icons.tune_rounded, title: 'Aura Control', subtitle: 'Assistant settings', onTap: onSettingsTap)),
+            SizedBox(width: w, child: _HomeFeature(icon: Icons.notifications_active_rounded, title: 'Notifications', subtitle: 'Notification AI', onTap: onSettingsTap)),
+            SizedBox(width: w, child: _HomeFeature(icon: Icons.palette_rounded, title: 'Home theme', subtitle: 'Choose Orb style', onTap: onSettingsTap)),
+          ]);
+        }),
+        const SizedBox(height: 9),
+        _HomeWide(icon: Icons.rocket_launch_rounded, title: 'Mission Mode', subtitle: 'Plan a task with Avantika', onTap: onChatTap),
+        const SizedBox(height: 9),
+        _HomeWide(icon: Icons.auto_awesome_rounded, title: 'My Ideas', subtitle: 'Save a thought and turn it into a plan', onTap: onChatTap),
+        const SizedBox(height: 9),
+        _HomeWide(icon: Icons.menu_book_rounded, title: 'English Teacher AI', subtitle: 'Practice English and conversation', onTap: onChatTap),
+        const SizedBox(height: 18),
+        const Text('QUICK DIRECTIVES', style: TextStyle(color: Colors.white70, fontSize: 11, letterSpacing: 1.5, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 9),
+        SizedBox(height: 104, child: ListView(scrollDirection: Axis.horizontal, children: [
+          _HomeDirective(icon: Icons.auto_awesome_rounded, title: 'Deep Research', onTap: onChatTap),
+          _HomeDirective(icon: Icons.image_search_rounded, title: 'Image Search', onTap: onChatTap),
+          _HomeDirective(icon: Icons.code_rounded, title: 'Coding AI', onTap: onChatTap),
+          _HomeDirective(icon: Icons.translate_rounded, title: 'Translator', onTap: onChatTap),
+        ])),
+        const SizedBox(height: 16),
+        Container(padding: const EdgeInsets.all(17), decoration: BoxDecoration(color: const Color(0xFF191923), borderRadius: BorderRadius.circular(21), border: Border.all(color: red.withOpacity(.32))),
+          child: const Row(children: [
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('AVANTIKA INSIGHT', style: TextStyle(color: Color(0xFFFF7188), fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w800)),
+              SizedBox(height: 6), Text('The best way to predict the future is to create it.', style: TextStyle(color: Colors.white70, fontSize: 12)),
+            ])), Icon(Icons.psychology_alt_rounded, color: Color(0xFFFF7188), size: 34),
+          ])),
+      ],
+    );
+  });
 }
 
+class _HomeIcon extends StatelessWidget {
+  const _HomeIcon({required this.icon, required this.onTap, this.active = false});
+  final IconData icon; final VoidCallback onTap; final bool active;
+  @override
+  Widget build(BuildContext context) => InkWell(onTap: onTap, borderRadius: BorderRadius.circular(13), child: Container(
+    width: 42, height: 42, decoration: BoxDecoration(color: const Color(0xFF171720), borderRadius: BorderRadius.circular(13),
+      border: Border.all(color: active ? HomeScreen.red.withOpacity(.65) : Colors.white.withOpacity(.15))),
+    child: Icon(icon, color: active ? const Color(0xFFFF526D) : Colors.white70, size: 20)));
+}
+
+class _HomeFeature extends StatelessWidget {
+  const _HomeFeature({required this.icon, required this.title, required this.subtitle, required this.onTap});
+  final IconData icon; final String title, subtitle; final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => InkWell(onTap: onTap, borderRadius: BorderRadius.circular(19), child: Container(
+    height: 104, padding: const EdgeInsets.all(13), decoration: BoxDecoration(color: const Color(0xFF191923), borderRadius: BorderRadius.circular(19),
+      border: Border.all(color: Colors.white.withOpacity(.09)), boxShadow: [BoxShadow(color: Colors.black.withOpacity(.18), blurRadius: 12, offset: const Offset(0, 5))]),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Icon(icon, color: HomeScreen.red, size: 21), const Spacer(),
+      Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+      const SizedBox(height: 3), Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white38, fontSize: 9)),
+    ])));
+}
+
+class _HomeWide extends StatelessWidget {
+  const _HomeWide({required this.icon, required this.title, required this.subtitle, required this.onTap});
+  final IconData icon; final String title, subtitle; final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => InkWell(onTap: onTap, borderRadius: BorderRadius.circular(19), child: Container(
+    padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: const Color(0xFF191923), borderRadius: BorderRadius.circular(19), border: Border.all(color: HomeScreen.red.withOpacity(.23))),
+    child: Row(children: [
+      Icon(icon, color: const Color(0xFFFF526D), size: 23), const SizedBox(width: 13),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)), const SizedBox(height: 3),
+        Text(subtitle, style: const TextStyle(color: Colors.white38, fontSize: 10)),
+      ])), const Icon(Icons.chevron_right_rounded, color: Colors.white38),
+    ])));
+}
+
+class _HomeDirective extends StatelessWidget {
+  const _HomeDirective({required this.icon, required this.title, required this.onTap});
+  final IconData icon; final String title; final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Container(width: 132, margin: const EdgeInsets.only(right: 9),
+    child: _HomeFeature(icon: icon, title: title, subtitle: 'Open assistant', onTap: onTap));
+}
 
 class _AssistantOrb extends StatefulWidget {
   const _AssistantOrb({required this.style});
