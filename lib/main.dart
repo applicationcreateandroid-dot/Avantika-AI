@@ -456,5 +456,5 @@ class _PreferenceTile extends StatelessWidget {
       const SizedBox(height: 3), Text(value, style: const TextStyle(color: Colors.white60, fontSize: 10)),
     ])),
     const Icon(Icons.chevron_right_rounded, color: Colors.white54, size: 21),
-  ]))));
+  ]));
 }
