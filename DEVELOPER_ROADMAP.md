@@ -1,0 +1,53 @@
+# Avantika AI — Developer Roadmap
+
+This roadmap tracks the 15 advanced modules approved for Avantika AI. The existing dark glassmorphism home screen, central Orb, and five-button navigation remain the design baseline; do not add a human avatar to the Home screen.
+
+## Current foundation
+
+- Flutter application with Home, Chat, Voice, History, and Settings destinations.
+- Gemini adapter through Firebase AI Logic (requires the owner's Firebase setup).
+- Local chat history and a voice-session identifier persisted on-device.
+- Hindi/English speech input and Android text-to-speech while the app is open.
+- GitHub Actions debug-APK workflow.
+
+## 15 approved modules
+
+| # | Module | Scope | Status |
+|---|---|---|---|
+| 1 | Smart Voice Engine | Hindi, English, Hinglish voice interaction; speech/TTS controls | In progress |
+| 2 | AI Memory | User-approved preferences and useful conversation context, with clear controls | Planned |
+| 3 | Phone Automation | Launch apps and supported Android intents; confirm sensitive actions | Planned |
+| 4 | Vision AI | Camera/image understanding with explicit camera permission | Planned |
+| 5 | Live Translator | Speech/text translation between supported languages | Planned |
+| 6 | Internet Research | Web search and sourced summaries | Planned |
+| 7 | Smart Reminder | Local reminders, alarms/notifications and scheduling permissions | Planned |
+| 8 | Music Control | Media playback controls and supported app intents | Planned |
+| 9 | Document AI | Import, read, summarize and explain PDFs/documents | Planned |
+| 10 | Smart Home | Optional integration with user-authorized smart-home services | Planned |
+| 11 | Coding Assistant | Explain, draft and review code | Planned |
+| 12 | Notification AI | Optional notification access, user-controlled reading and reply actions where supported | Planned |
+| 13 | Security Center | Permission status, privacy explanations and safe settings shortcuts | Planned |
+| 14 | Multi-Agent AI | Task-specific internal agents coordinated by one assistant | Planned |
+| 15 | Dynamic Orb System | 15 selectable Orb themes with polished animations | Planned |
+
+## Delivery order
+
+1. Audit and stabilize the existing app, voice flow, and APK build.
+2. Smart Voice Engine improvements and permission-aware voice states.
+3. Phone Automation using Android intents (app launch, dialer, maps, supported actions).
+4. Notification AI and messaging integrations, only through supported Android APIs and explicit user-granted access.
+5. Wake phrase/background voice research and a native Android foreground-service implementation, with persistent notification, battery restrictions and clear opt-in.
+6. Deliver remaining modules in the order above, with a build/test checkpoint after each meaningful change.
+
+## Android and privacy constraints
+
+- Background microphone listening is not guaranteed: it requires Android-version-specific permissions, a foreground service with a visible persistent notification, battery-policy handling, and testing on the target phone. Do not claim always-on wake-word support until it is implemented and device-tested.
+- Android and third-party apps restrict reading/sending messages. Notification access, supported reply actions, app policies and user confirmation may be required; Facebook/WhatsApp automation is not guaranteed.
+- Calls, messages, purchases, account changes and other consequential actions should require confirmation before execution.
+- Never silently bypass lock-screen protections, app security, permission prompts, or platform restrictions.
+- Do not commit API keys, Firebase private configuration, signing keys, tokens, or personal message contents.
+- Keep optional features usable without granting unrelated permissions. Explain each permission before requesting it.
+
+## Definition of done
+
+For every module: implementation committed to main, relevant tests or static checks added where practical, GitHub Actions APK build succeeds, limitations documented, and the feature is not described as working until verified on a real Android device.
