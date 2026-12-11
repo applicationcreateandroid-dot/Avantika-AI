@@ -21,16 +21,47 @@ class _VoiceScreenState extends State<VoiceScreen> {
   bool _ready = false, _listening = false, _thinking = false, _speaking = false;
   String _heard = 'Tap the microphone and speak.';
   String _answer = '';
+  String _locale = 'hi_IN';
+  bool _busyStarting = false;
 
   Future<void> _toggleListen() async {
-    if (_listening) { await _speech.stop(); if (mounted) setState(() => _listening = false); return; }
-    final available = await _speech.initialize(onStatus: (s) { if (mounted && s == 'notListening') setState(() => _listening = false); }, onError: (e) { if (mounted) setState(() { _heard = 'Speech error: ${e.errorMsg}'; _listening = false; }); });
-    if (!available) { if (mounted) setState(() => _heard = 'Speech recognition is unavailable. Check Android microphone permission and speech services.'); return; }
-    setState(() { _ready = true; _listening = true; _answer = ''; });
-    await _speech.listen(localeId: 'hi_IN', onResult: (result) {
-      if (mounted) setState(() => _heard = result.recognizedWords);
-      if (result.finalResult) _answerQuestion(result.recognizedWords);
-    });
+    if (_busyStarting) return;
+    if (_listening) {
+      await _speech.stop();
+      if (mounted) setState(() => _listening = false);
+      return;
+    }
+    if (_speaking) await _tts.stop();
+    setState(() { _busyStarting = true; _speaking = false; });
+    try {
+      final available = await _speech.initialize(
+        onStatus: (status) {
+          if (mounted && status == 'notListening') setState(() => _listening = false);
+        },
+        onError: (error) {
+          if (mounted) setState(() {
+            _heard = 'Mic error: \${error.errorMsg}. Check microphone permission and Android speech services.';
+            _listening = false;
+          });
+        },
+      );
+      if (!available) {
+        if (mounted) setState(() => _heard = 'Speech recognition is unavailable. Enable Android speech services and microphone permission.');
+        return;
+      }
+      if (mounted) setState(() { _ready = true; _listening = true; _answer = ''; });
+      await _speech.listen(
+        localeId: _locale,
+        listenFor: const Duration(seconds: 45),
+        pauseFor: const Duration(seconds: 4),
+        onResult: (result) {
+          if (mounted) setState(() => _heard = result.recognizedWords);
+          if (result.finalResult) _answerQuestion(result.recognizedWords);
+        },
+      );
+    } finally {
+      if (mounted) setState(() => _busyStarting = false);
+    }
   }
 
   Future<void> _answerQuestion(String question) async {
@@ -42,7 +73,9 @@ class _VoiceScreenState extends State<VoiceScreen> {
       final reply = await _ai!.reply(const <ChatMessage>[], question);
       if (!mounted) return;
       setState(() { _answer = reply; _speaking = true; });
-      await _tts.setLanguage('hi-IN');
+      await _tts.setLanguage(_locale.replaceAll('_', '-'));
+      await _tts.setSpeechRate(0.46);
+      await _tts.setPitch(1.0);
       await _tts.speak(reply);
       if (mounted) setState(() => _speaking = false);
     } catch (e) { if (mounted) setState(() => _answer = 'Could not get a reply. Check Firebase setup and internet.'); }
@@ -64,7 +97,32 @@ class _VoiceScreenState extends State<VoiceScreen> {
     const Text('Talk to Avantika', textAlign: TextAlign.center, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
     const SizedBox(height: 8),
     const Text('Voice conversation • Hindi / English', textAlign: TextAlign.center, style: TextStyle(color: Colors.white60)),
-    const SizedBox(height: 38),
+    const SizedBox(height: 22),
+    Center(child: Wrap(spacing: 10, children: [
+      ChoiceChip(
+        label: const Text('हिन्दी'),
+        selected: _locale == 'hi_IN',
+        onSelected: (_) async {
+          if (_listening) await _speech.stop();
+          if (mounted) setState(() { _locale = 'hi_IN'; _listening = false; });
+        },
+        selectedColor: _cyan.withOpacity(.22),
+        labelStyle: TextStyle(color: _locale == 'hi_IN' ? _cyan : Colors.white70),
+        backgroundColor: const Color(0xFF18233A),
+      ),
+      ChoiceChip(
+        label: const Text('English'),
+        selected: _locale == 'en_IN',
+        onSelected: (_) async {
+          if (_listening) await _speech.stop();
+          if (mounted) setState(() { _locale = 'en_IN'; _listening = false; });
+        },
+        selectedColor: _cyan.withOpacity(.22),
+        labelStyle: TextStyle(color: _locale == 'en_IN' ? _cyan : Colors.white70),
+        backgroundColor: const Color(0xFF18233A),
+      ),
+    ])),
+    const SizedBox(height: 22),
     Center(child: GestureDetector(
       onTap: _toggleListen,
       child: _VoiceCore(
@@ -73,13 +131,21 @@ class _VoiceScreenState extends State<VoiceScreen> {
       ),
     )),
     const SizedBox(height: 24),
-    Text(_listening ? 'Listening… tap to pause' : (_thinking ? 'Thinking…' : (_speaking ? 'Speaking…' : (_ready ? 'Ready' : 'Tap to start speaking'))), textAlign: TextAlign.center, style: const TextStyle(color: _cyan, fontWeight: FontWeight.w700)),
+    Text(_listening ? 'Listening… tap to pause' : (_thinking ? 'Thinking…' : (_speaking ? 'Speaking…' : (_ready ? 'Ready • ${_locale == 'hi_IN' ? 'Hindi' : 'English'}' : 'Tap to start speaking'))), textAlign: TextAlign.center, style: const TextStyle(color: _cyan, fontWeight: FontWeight.w700)),
     const SizedBox(height: 18),
     _VoiceCard(title: 'You said', text: _heard),
     const SizedBox(height: 12),
     _VoiceCard(title: _thinking ? 'Avantika is thinking…' : 'Avantika replied', text: _answer.isEmpty ? 'Your answer will appear here.' : _answer),
     const SizedBox(height: 12),
-    const Text('Mic tap starts listening. Background “Hey Avantika” wake-word support will be added with Android foreground service in a later update.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white54, fontSize: 12, height: 1.4)),
+    if (_answer.isNotEmpty)
+      Center(child: OutlinedButton.icon(
+        onPressed: _listening || _thinking ? null : _toggleListen,
+        icon: const Icon(Icons.mic_rounded),
+        label: const Text('Speak again'),
+        style: OutlinedButton.styleFrom(foregroundColor: _cyan, side: BorderSide(color: _cyan.withOpacity(.5))),
+      )),
+    const SizedBox(height: 12),
+    const Text('Choose Hindi or English before speaking. Your phone provides speech recognition and voice output. Background “Hey Avantika” wake-word support will be added with Android foreground service in a later update.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white54, fontSize: 12, height: 1.4)),
   ]);
 }
 
