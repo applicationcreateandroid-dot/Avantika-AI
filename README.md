@@ -59,3 +59,9 @@ In Settings > Notification AI, each saved notification preview has a Read aloud 
 
 ## Smart Reminder (initial version)
 Settings includes a local reminder card. Add a title and choose a date/time; Avantika schedules an Android `AlarmManager.setAndAllowWhileIdle` alarm and displays a notification when it fires. Reminders are stored on-device and can be cancelled from the list. Android 13+ notification permission is required. Delivery may be delayed by Doze/battery restrictions, and reminders are not restored after a device reboot in this initial version. Voice commands can create one-time relative reminders in English (for example, “remind me to drink water in 10 minutes”) and Hindi (for example, “mujhe medicine yaad dilana 30 minute baad”). Voice reminder parsing supports one-time relative reminders in minutes and hours up to 7 days. Settings also supports daily and weekly repeating alarms; Android may deliver repeating alarms inexactly due to battery policies. Voice-created recurring reminders and reboot restoration are not included yet. Test delivery on the target phone before relying on it for important events.
+
+## AI-assisted WhatsApp reply drafts
+- Notification Access can offer an **AI reply** action for captured WhatsApp notification previews.
+- Avantika asks for confirmation before sending the selected notification title/text to Gemini. The message is not sent to AI unless the user taps Continue.
+- The generated text opens in an editable draft. The user must review it, copy it, open WhatsApp, choose the correct conversation, and send manually.
+- No automatic WhatsApp sending or background reply is performed. If Firebase/AI is not configured or network access fails, the draft cannot be generated.
