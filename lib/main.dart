@@ -54,6 +54,20 @@ class _MainShellState extends State<MainShell> {
   void initState() {
     super.initState();
     _loadOrbStyle();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _openVoiceIfWakeDetected();
+    });
+  }
+
+  Future<void> _openVoiceIfWakeDetected() async {
+    try {
+      final detected = await WakeWordAccessService.wasDetected();
+      if (!detected || !mounted) return;
+      await WakeWordAccessService.clearDetected();
+      if (mounted) await _openVoice();
+    } catch (_) {
+      // Wake-word support may be unavailable on older or unsupported devices.
+    }
   }
 
   Future<void> _loadOrbStyle() async {
