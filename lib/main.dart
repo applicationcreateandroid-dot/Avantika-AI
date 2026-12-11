@@ -733,6 +733,7 @@ class _SmartReminderCardState extends State<SmartReminderCard> {
   Future<void> _addReminder() async {
     final controller = TextEditingController();
     DateTime selected = DateTime.now().add(const Duration(minutes: 10));
+    String repeatType = 'none';
     final title = await showDialog<String>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(builder: (context, refresh) => AlertDialog(
@@ -744,6 +745,17 @@ class _SmartReminderCardState extends State<SmartReminderCard> {
           const SizedBox(height: 8),
           Text('${selected.day.toString().padLeft(2, '0')}/${selected.month.toString().padLeft(2, '0')}/${selected.year}  •  ${TimeOfDay.fromDateTime(selected).format(context)}',
             style: const TextStyle(color: _cyan, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<String>(
+            value: repeatType,
+            decoration: const InputDecoration(labelText: 'Repeat'),
+            items: const [
+              DropdownMenuItem(value: 'none', child: Text('Does not repeat')),
+              DropdownMenuItem(value: 'daily', child: Text('Every day')),
+              DropdownMenuItem(value: 'weekly', child: Text('Every week')),
+            ],
+            onChanged: (value) => refresh(() => repeatType = value ?? 'none'),
+          ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
             onPressed: () async {
@@ -769,7 +781,7 @@ class _SmartReminderCardState extends State<SmartReminderCard> {
     controller.dispose();
     if (title == null || !mounted) return;
     try {
-      await ReminderService.schedule(title, selected);
+      await ReminderService.schedule(title, selected, repeatType: repeatType);
       await _load();
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Reminder scheduled on this phone.')));
