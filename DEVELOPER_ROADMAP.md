@@ -19,7 +19,7 @@ This roadmap tracks the 15 advanced modules approved for Avantika AI. The existi
 | 3 | Phone Automation | Launch apps and supported Android intents; confirm sensitive actions | Basic app launch, WhatsApp draft and dialer intents implemented; user confirmation required |
 | 4 | Vision AI | Camera/gallery image understanding with explicit user selection | Photo analysis MVP implemented with Gemini; real-device validation pending |
 | 5 | Live Translator | Speech/text translation between supported languages | AI text translator MVP implemented in Chat; voice/conversation translation planned |
-| 6 | Internet Research | Web search and sourced summaries | Planned |
+| 6 | Internet Research | Google Search grounded summaries with source links and required Search suggestions UI | MVP implemented; Firebase/model and device validation pending |
 | 7 | Smart Reminder | Local one-time and daily/weekly repeating alarms with notifications | One-time/daily/weekly alarms and reboot rescheduling implemented; device test pending |
 | 8 | Music Control | Media playback controls and supported app intents | Planned |
 | 9 | Document AI | Import, read, summarize and explain PDFs/documents | Planned |
