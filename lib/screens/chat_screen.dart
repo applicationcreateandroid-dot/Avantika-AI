@@ -6,6 +6,7 @@ import '../services/firebase_bootstrap.dart';
 import '../services/gemini_chat_service.dart';
 import '../services/user_memory_store.dart';
 import 'vision_screen.dart';
+import 'internet_research_screen.dart';
 
 const _cyan = Color(0xFF55D9F5);
 const _blue = Color(0xFF548CFF);
@@ -176,6 +177,13 @@ class _ChatScreenState extends State<ChatScreen> {
           SizedBox(height: 3),
           Row(children: [Icon(Icons.circle, color: Color(0xFF52E6A5), size: 7), SizedBox(width: 6), Text('Your AI companion', style: TextStyle(color: Colors.white60, fontSize: 11))]),
         ])),
+        IconButton(
+          tooltip: 'Internet Research',
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const InternetResearchScreen()),
+          ),
+          icon: const Icon(Icons.travel_explore_rounded, color: _cyan),
+        ),
         IconButton(
           tooltip: 'Vision AI',
           onPressed: () => Navigator.of(context).push(
