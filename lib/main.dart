@@ -10,6 +10,7 @@ import 'screens/voice_screen.dart';
 import 'screens/history_screen.dart';
 import 'services/notification_access_service.dart';
 import 'services/wake_word_access_service.dart';
+import 'services/reminder_service.dart';
 
 const _bg = Color(0xFF080D1B);
 const _panel = Color(0xFF17243B);
@@ -690,6 +691,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     const SizedBox(height: 9),
     const _PreferenceTile(icon: Icons.palette_outlined, title: 'Theme', value: 'Midnight glass • Cyan / Blue / Purple'),
     const SizedBox(height: 9),
+    const Text('Smart Reminder', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+    const SizedBox(height: 8),
+    const SmartReminderCard(),
+    const SizedBox(height: 12),
     const Text('Hey Avantika • Background Voice', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
     const SizedBox(height: 8),
     const WakeWordCard(),
@@ -703,6 +708,117 @@ class _SettingsScreenState extends State<SettingsScreen> {
 }
 
 
+
+class SmartReminderCard extends StatefulWidget {
+  const SmartReminderCard({super.key});
+  @override
+  State<SmartReminderCard> createState() => _SmartReminderCardState();
+}
+
+class _SmartReminderCardState extends State<SmartReminderCard> {
+  List<ReminderItem> _items = [];
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final items = await ReminderService.list();
+    if (mounted) setState(() { _items = items; _loading = false; });
+  }
+
+  Future<void> _addReminder() async {
+    final controller = TextEditingController();
+    DateTime selected = DateTime.now().add(const Duration(minutes: 10));
+    final title = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(builder: (context, refresh) => AlertDialog(
+        backgroundColor: _panel,
+        title: const Text('New reminder'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(controller: controller, autofocus: true, maxLength: 90,
+            decoration: const InputDecoration(labelText: 'What should I remind you?')),
+          const SizedBox(height: 8),
+          Text('\${selected.day.toString().padLeft(2, '0')}/\${selected.month.toString().padLeft(2, '0')}/\${selected.year}  •  \${TimeOfDay.fromDateTime(selected).format(context)}',
+            style: const TextStyle(color: _cyan, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () async {
+              final day = await showDatePicker(context: context, initialDate: selected,
+                firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 365)));
+              if (day == null || !context.mounted) return;
+              final time = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(selected));
+              if (time == null) return;
+              refresh(() => selected = DateTime(day.year, day.month, day.day, time.hour, time.minute));
+            },
+            icon: const Icon(Icons.schedule_rounded), label: const Text('Choose date & time')),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+          FilledButton(onPressed: () {
+            if (controller.text.trim().isNotEmpty && selected.isAfter(DateTime.now())) {
+              Navigator.pop(dialogContext, controller.text.trim());
+            }
+          }, child: const Text('Continue')),
+        ],
+      )),
+    );
+    controller.dispose();
+    if (title == null || !mounted) return;
+    try {
+      await ReminderService.schedule(title, selected);
+      await _load();
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Reminder scheduled on this phone.')));
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not schedule reminder. Check notification permission and try again.')));
+    }
+  }
+
+  Future<void> _delete(ReminderItem item) async {
+    await ReminderService.cancel(item.id);
+    await _load();
+  }
+
+  @override
+  Widget build(BuildContext context) => _GlassCard(child: Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Row(children: [
+        const Icon(Icons.alarm_rounded, color: _cyan, size: 22),
+        const SizedBox(width: 10),
+        const Expanded(child: Text('Your reminders', style: TextStyle(fontWeight: FontWeight.w800))),
+        IconButton(onPressed: _addReminder, icon: const Icon(Icons.add_circle_rounded, color: _cyan)),
+      ]),
+      const Text('Set a time and Avantika will notify you, even when the app is closed.',
+        style: TextStyle(color: Colors.white60, fontSize: 11, height: 1.4)),
+      if (_loading) const LinearProgressIndicator(minHeight: 2),
+      if (!_loading && _items.isEmpty)
+        const Padding(padding: EdgeInsets.only(top: 10), child: Text('No reminders yet. Tap + to add one.',
+          style: TextStyle(color: Colors.white38, fontSize: 11))),
+      for (final item in _items) ...[
+        const Divider(color: Colors.white12, height: 14),
+        Row(children: [
+          const Icon(Icons.notifications_active_outlined, color: _cyan, size: 18),
+          const SizedBox(width: 9),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(item.title, maxLines: 2, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+            Text(item.whenLabel, style: const TextStyle(color: Colors.white54, fontSize: 10)),
+          ])),
+          IconButton(onPressed: () => _delete(item), icon: const Icon(Icons.delete_outline_rounded, color: Colors.white54, size: 19)),
+        ]),
+      ],
+      const SizedBox(height: 6),
+      const Text('Reminders are stored locally. Android may delay delivery in battery-saving modes; scheduled reminders do not survive a phone restart yet.',
+        style: TextStyle(color: Colors.white38, fontSize: 10, height: 1.4)),
+    ],
+  ));
+}
 
 class WakeWordCard extends StatefulWidget {
   const WakeWordCard({super.key});
