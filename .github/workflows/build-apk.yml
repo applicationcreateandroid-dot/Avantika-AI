@@ -184,7 +184,6 @@ jobs:
               private var destroyed = false
               override fun onBind(intent: Intent?): IBinder? = null
               override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-                  if (intent?.action == ACTION_STOP) { stopSelf(); return START_NOT_STICKY }
                   createChannel()
                   startForeground(NOTIFICATION_ID, notification("Listening for “Hey Avantika”"))
                   getSharedPreferences("avantika_wake", MODE_PRIVATE).edit().putBoolean("running", true).apply()
@@ -244,7 +243,7 @@ jobs:
               }
               private fun inspect(matches: ArrayList<String>?) {
                   val heard = matches?.joinToString(" ")?.lowercase(Locale.ROOT) ?: return
-                  val normalized = heard.replace(Regex("[^a-z ]"), " ").replace(Regex("\\s+"), " ").trim()
+                  val normalized = heard.replace(Regex("[^a-z ]"), " ").replace(Regex(" +"), " ").trim()
                   if ((normalized.contains("hey avantika") || normalized.contains("hey avanthika")) &&
                       System.currentTimeMillis() - lastWakeAt > 8000) {
                       lastWakeAt = System.currentTimeMillis()
