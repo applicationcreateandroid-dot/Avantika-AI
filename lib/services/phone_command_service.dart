@@ -11,7 +11,7 @@ class PhoneCommandService {
     if (command.isEmpty) return null;
 
     if (_hasAny(command, ['youtube kholo', 'open youtube', 'youtube open', 'यूट्यूब खोलो'])) {
-      return _open(const Uri(scheme: 'https', host: 'www.youtube.com'),
+      return _open(Uri(scheme: 'https', host: 'www.youtube.com'),
           'YouTube खोल रहा हूँ।');
     }
     if (_hasAny(command, ['whatsapp kholo', 'open whatsapp', 'whatsapp open', 'व्हाट्सऐप खोलो', 'व्हाट्सएप खोलो'])) {
