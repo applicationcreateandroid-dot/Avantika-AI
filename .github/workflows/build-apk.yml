@@ -151,6 +151,212 @@ jobs:
           tree.write(manifest, encoding="utf-8", xml_declaration=True)
           PY
 
+      - name: Configure Hey Avantika foreground wake listener
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from textwrap import dedent
+          import xml.etree.ElementTree as ET
+          base = Path("android/app/src/main")
+          kotlin = base / "kotlin/com/example/avantika_ai"
+          kotlin.mkdir(parents=True, exist_ok=True)
+          (kotlin / "WakeWordService.kt").write_text(dedent('''\
+          package com.example.avantika_ai
+          import android.app.Notification
+          import android.app.NotificationChannel
+          import android.app.NotificationManager
+          import android.app.PendingIntent
+          import android.app.Service
+          import android.content.Intent
+          import android.os.Build
+          import android.os.Handler
+          import android.os.IBinder
+          import android.os.Looper
+          import android.speech.RecognitionListener
+          import android.speech.RecognizerIntent
+          import android.speech.SpeechRecognizer
+          import androidx.core.app.NotificationCompat
+          import java.util.Locale
+          class WakeWordService : Service() {
+              private var recognizer: SpeechRecognizer? = null
+              private val handler = Handler(Looper.getMainLooper())
+              private var lastWakeAt = 0L
+              private var destroyed = false
+              override fun onBind(intent: Intent?): IBinder? = null
+              override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+                  if (intent?.action == ACTION_STOP) { stopSelf(); return START_NOT_STICKY }
+                  createChannel()
+                  startForeground(NOTIFICATION_ID, notification("Listening for “Hey Avantika”"))
+                  getSharedPreferences("avantika_wake", MODE_PRIVATE).edit().putBoolean("running", true).apply()
+                  destroyed = false
+                  beginListening()
+                  return START_STICKY
+              }
+              private fun createChannel() {
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      val channel = NotificationChannel(CHANNEL_ID, "Avantika wake listening", NotificationManager.IMPORTANCE_LOW)
+                      getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+                  }
+              }
+              private fun notification(message: String): Notification {
+                  val open = packageManager.getLaunchIntentForPackage(packageName)
+                  val pending = open?.let { PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE) }
+                  return NotificationCompat.Builder(this, CHANNEL_ID)
+                      .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+                      .setContentTitle("Avantika AI • Voice standby")
+                      .setContentText(message).setContentIntent(pending)
+                      .setOngoing(true).setOnlyAlertOnce(true).build()
+              }
+              private fun beginListening() {
+                  if (destroyed) return
+                  if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+                      updateNotification("Speech recognition is unavailable on this phone")
+                      return
+                  }
+                  try {
+                      if (recognizer == null) {
+                          recognizer = SpeechRecognizer.createSpeechRecognizer(this)
+                          recognizer?.setRecognitionListener(object : RecognitionListener {
+                              override fun onReadyForSpeech(params: android.os.Bundle?) {}
+                              override fun onBeginningOfSpeech() {}
+                              override fun onRmsChanged(rmsdB: Float) {}
+                              override fun onBufferReceived(buffer: ByteArray?) {}
+                              override fun onEndOfSpeech() {}
+                              override fun onError(error: Int) { scheduleRestart() }
+                              override fun onResults(results: android.os.Bundle?) {
+                                  inspect(results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION))
+                                  scheduleRestart()
+                              }
+                              override fun onPartialResults(partialResults: android.os.Bundle?) {
+                                  inspect(partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION))
+                              }
+                              override fun onEvent(eventType: Int, params: android.os.Bundle?) {}
+                          })
+                      }
+                      val request = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                          putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                          putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-IN")
+                          putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+                          putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+                      }
+                      recognizer?.startListening(request)
+                  } catch (_: Exception) { scheduleRestart() }
+              }
+              private fun inspect(matches: ArrayList<String>?) {
+                  val heard = matches?.joinToString(" ")?.lowercase(Locale.ROOT) ?: return
+                  val normalized = heard.replace(Regex("[^a-z ]"), " ").replace(Regex("\\s+"), " ").trim()
+                  if ((normalized.contains("hey avantika") || normalized.contains("hey avanthika")) &&
+                      System.currentTimeMillis() - lastWakeAt > 8000) {
+                      lastWakeAt = System.currentTimeMillis()
+                      updateNotification("Wake phrase detected • Tap notification to open Avantika")
+                      getSharedPreferences("avantika_wake", MODE_PRIVATE).edit()
+                          .putLong("last_detected", lastWakeAt).putBoolean("detected", true).apply()
+                  }
+              }
+              private fun updateNotification(message: String) {
+                  getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification(message))
+              }
+              private fun scheduleRestart() {
+                  if (!destroyed) handler.postDelayed({ beginListening() }, 900)
+              }
+              override fun onDestroy() {
+                  destroyed = true
+                  handler.removeCallbacksAndMessages(null)
+                  try { recognizer?.cancel(); recognizer?.destroy() } catch (_: Exception) {}
+                  recognizer = null
+                  getSharedPreferences("avantika_wake", MODE_PRIVATE).edit().putBoolean("running", false).apply()
+                  super.onDestroy()
+              }
+              companion object {
+                  private const val CHANNEL_ID = "avantika_wake_listener"
+                  private const val NOTIFICATION_ID = 8201
+              }
+          }
+          '''))
+          main = next(Path("android/app/src/main/kotlin").rglob("MainActivity.kt"))
+          main.write_text(dedent('''\
+          package com.example.avantika_ai
+          import android.Manifest
+          import android.content.Intent
+          import android.content.pm.PackageManager
+          import android.provider.Settings
+          import android.provider.Settings.Secure
+          import android.text.TextUtils
+          import androidx.core.content.ContextCompat
+          import io.flutter.embedding.android.FlutterActivity
+          import io.flutter.embedding.engine.FlutterEngine
+          import io.flutter.plugin.common.MethodChannel
+          import org.json.JSONArray
+          class MainActivity: FlutterActivity() {
+              override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+                  super.configureFlutterEngine(flutterEngine)
+                  MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "avantika/notifications").setMethodCallHandler { call, result ->
+                      when (call.method) {
+                          "hasAccess" -> result.success(hasNotificationAccess())
+                          "openAccessSettings" -> { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)); result.success(null) }
+                          "getNotifications" -> {
+                              val raw = getSharedPreferences("avantika_notifications", MODE_PRIVATE).getString("items", "[]") ?: "[]"
+                              val array = JSONArray(raw)
+                              val items = ArrayList<Map<String, Any?>>()
+                              for (i in 0 until array.length()) {
+                                  val obj = array.getJSONObject(i)
+                                  items.add(mapOf("app" to obj.optString("app"), "title" to obj.optString("title"), "text" to obj.optString("text"), "time" to obj.optLong("time")))
+                              }
+                              result.success(items)
+                          }
+                          "clearNotifications" -> { getSharedPreferences("avantika_notifications", MODE_PRIVATE).edit().putString("items", "[]").apply(); result.success(null) }
+                          else -> result.notImplemented()
+                      }
+                  }
+                  MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "avantika/wake").setMethodCallHandler { call, result ->
+                      when (call.method) {
+                          "start" -> {
+                              if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                                  requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 701)
+                                  result.error("MIC_PERMISSION", "Grant microphone permission, then tap Start again.", null)
+                              } else {
+                                  try {
+                                      ContextCompat.startForegroundService(this, Intent(this, WakeWordService::class.java))
+                                      result.success(true)
+                                  } catch (e: Exception) { result.error("START_FAILED", e.message, null) }
+                              }
+                          }
+                          "stop" -> { stopService(Intent(this, WakeWordService::class.java)); result.success(true) }
+                          "status" -> result.success(getSharedPreferences("avantika_wake", MODE_PRIVATE).getBoolean("running", false))
+                          "detected" -> result.success(getSharedPreferences("avantika_wake", MODE_PRIVATE).getBoolean("detected", false))
+                          "clearDetected" -> { getSharedPreferences("avantika_wake", MODE_PRIVATE).edit().putBoolean("detected", false).apply(); result.success(null) }
+                          else -> result.notImplemented()
+                      }
+                  }
+              }
+              private fun hasNotificationAccess(): Boolean {
+                  val enabled = Secure.getString(contentResolver, "enabled_notification_listeners") ?: return false
+                  return TextUtils.SimpleStringSplitter(':').run {
+                      setString(enabled)
+                      any { it.equals(componentName.flattenToString(), ignoreCase = true) }
+                  }
+              }
+          }
+          '''))
+          manifest = base / "AndroidManifest.xml"
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+          tree = ET.parse(manifest)
+          root = tree.getroot()
+          ns = "{http://schemas.android.com/apk/res/android}"
+          perms = {p.attrib.get(ns+"name") for p in root.findall("uses-permission")}
+          for name in ["android.permission.FOREGROUND_SERVICE", "android.permission.FOREGROUND_SERVICE_MICROPHONE"]:
+              if name not in perms:
+                  p = ET.Element("uses-permission"); p.set(ns+"name", name); root.insert(0, p)
+          app = root.find("application")
+          if not any(s.attrib.get(ns+"name") == "com.example.avantika_ai.WakeWordService" for s in app.findall("service")):
+              service = ET.SubElement(app, "service")
+              service.set(ns+"name", "com.example.avantika_ai.WakeWordService")
+              service.set(ns+"exported", "false")
+              service.set(ns+"foregroundServiceType", "microphone")
+              service.set(ns+"stopWithTask", "false")
+          tree.write(manifest, encoding="utf-8", xml_declaration=True)
+          PY
+
       - name: Install dependencies
         run: flutter pub get
 
