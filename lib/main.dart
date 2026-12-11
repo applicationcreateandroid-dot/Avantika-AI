@@ -82,7 +82,6 @@ class _BottomNav extends StatelessWidget {
       ),
     )),
   ));
-  }
 }
 
 class _NavItem extends StatelessWidget {
