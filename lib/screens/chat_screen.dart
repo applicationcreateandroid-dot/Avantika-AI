@@ -12,6 +12,7 @@ import 'document_ai_screen.dart';
 import 'smart_home_screen.dart';
 import 'coding_assistant_screen.dart';
 import 'security_center_screen.dart';
+import 'multi_agent_screen.dart';
 
 const _cyan = Color(0xFF55D9F5);
 const _blue = Color(0xFF548CFF);
@@ -216,6 +217,7 @@ class _ChatScreenState extends State<ChatScreen> {
         IconButton(tooltip: 'Live Translator', onPressed: _openTranslator, icon: const Icon(Icons.translate_rounded, color: _cyan)),
         IconButton(tooltip: 'Coding Assistant', onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CodingAssistantScreen())), icon: const Icon(Icons.code_rounded, color: _cyan)),
         IconButton(tooltip: 'Security Center', onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SecurityCenterScreen())), icon: const Icon(Icons.shield_rounded, color: _cyan)),
+        IconButton(tooltip: 'Multi-Agent AI', onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MultiAgentScreen())), icon: const Icon(Icons.hub_rounded, color: _cyan)),
       ])),
     )),
     Expanded(child: _messages.isEmpty
