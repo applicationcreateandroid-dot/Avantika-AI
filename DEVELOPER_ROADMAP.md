@@ -21,7 +21,7 @@ This roadmap tracks the 15 advanced modules approved for Avantika AI. The existi
 | 5 | Live Translator | Speech/text translation between supported languages | AI text translator MVP implemented in Chat; voice/conversation translation planned |
 | 6 | Internet Research | Google Search grounded summaries with source links and required Search suggestions UI | MVP implemented; Firebase/model and device validation pending |
 | 7 | Smart Reminder | Local one-time and daily/weekly repeating alarms with notifications | One-time/daily/weekly alarms and reboot rescheduling implemented; device test pending |
-| 8 | Music Control | Media playback controls and supported app intents | Planned |
+| 8 | Music Control | Search songs and open supported music apps; direct playback controls remain planned | Music Hub MVP implemented; direct media-session controls and device validation pending |
 | 9 | Document AI | Import, read, summarize and explain PDFs/documents | Planned |
 | 10 | Smart Home | Optional integration with user-authorized smart-home services | Planned |
 | 11 | Coding Assistant | Explain, draft and review code | Planned |
