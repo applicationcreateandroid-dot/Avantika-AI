@@ -9,6 +9,7 @@ import '../services/gemini_chat_service.dart';
 import '../services/chat_history_store.dart';
 import '../services/phone_command_service.dart';
 import '../services/user_memory_store.dart';
+import '../services/reminder_service.dart';
 
 const _cyan = Color(0xFF55D9F5);
 const _blue = Color(0xFF548CFF);
@@ -228,8 +229,49 @@ class _VoiceScreenState extends State<VoiceScreen> {
     }
   }
 
+  Future<String?> _handleReminderCommand(String question) async {
+    final q = question.trim();
+    final patterns = <RegExp>[
+      RegExp(r'(?:remind me to|remind me|set a reminder for)\\s+(.+?)\\s+in\\s+(\\d+)\\s+(minutes?|mins?|hours?|hrs?)', caseSensitive: false),
+      RegExp(r'(?:yaad dilana|mujhe yaad dilana)\\s+(.+?)\\s+(\\d+)\\s+(minute|minutes|min|ghante|ghanta|hour|hours)\\s+baad', caseSensitive: false),
+    ];
+    for (final pattern in patterns) {
+      final match = pattern.firstMatch(q);
+      if (match == null) continue;
+      final title = match.group(1)?.trim() ?? '';
+      final amount = int.tryParse(match.group(2) ?? '') ?? 0;
+      final unit = (match.group(3) ?? '').toLowerCase();
+      if (title.isEmpty || amount < 1 || amount > 10080) {
+        return 'Please say a reminder task and a time between 1 minute and 7 days.';
+      }
+      final isHour = unit.startsWith('hour') || unit.startsWith('hr') || unit.startsWith('ghant');
+      final at = DateTime.now().add(isHour ? Duration(hours: amount) : Duration(minutes: amount));
+      try {
+        await ReminderService.schedule(title, at);
+        final when = isHour ? '$amount hour(s)' : '$amount minute(s)';
+        return 'Reminder set: $title, in $when.';
+      } catch (_) {
+        return 'I could not save that reminder. Please check notification permission and try again.';
+      }
+    }
+    return null;
+  }
+
   Future<void> _answerQuestion(String question) async {
     if (question.trim().isEmpty || _thinking) return;
+    final reminderReply = await _handleReminderCommand(question);
+    if (reminderReply != null) {
+      if (mounted) setState(() { _heard = question; _answer = reminderReply; _speaking = true; });
+      await _saveVoiceMessage(question, 'user');
+      await _saveVoiceMessage(reminderReply, 'model');
+      try { await _speakText(reminderReply); } catch (_) {}
+      if (mounted) setState(() => _speaking = false);
+      if (mounted && _liveEnabled && _mode == 1) {
+        await Future<void>.delayed(const Duration(milliseconds: 450));
+        if (mounted && _liveEnabled && !_thinking) await _startListening();
+      }
+      return;
+    }
     final memoryReply = await UserMemoryStore.handleCommand(question);
     if (memoryReply != null) {
       if (mounted) setState(() { _heard = question; _answer = memoryReply; _speaking = true; });
