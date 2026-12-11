@@ -55,3 +55,7 @@ Wake-to-live-listening handoff: after the user taps the wake listener notificati
 
 ## Notification read-aloud
 In Settings > Notification AI, each saved notification preview has a Read aloud control that uses the Android text-to-speech engine. Tap it again while speaking to stop. Speech voice and language depend on the voices installed in Android. Notification text stays on-device in Avantika; read-aloud does not send it to Gemini. This is an optional convenience and should be used with care around private messages.
+
+
+## Smart Reminder (initial version)
+Settings includes a local reminder card. Add a title and choose a date/time; Avantika schedules an Android `AlarmManager.setAndAllowWhileIdle` alarm and displays a notification when it fires. Reminders are stored on-device and can be cancelled from the list. Android 13+ notification permission is required. Delivery may be delayed by Doze/battery restrictions, and reminders are not restored after a device reboot in this initial version. Voice-created reminders and recurring reminders are not included yet. Test delivery on the target phone before relying on it for important events.
