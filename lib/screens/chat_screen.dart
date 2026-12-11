@@ -8,6 +8,7 @@ import '../services/user_memory_store.dart';
 import 'vision_screen.dart';
 import 'internet_research_screen.dart';
 import 'music_control_screen.dart';
+import 'document_ai_screen.dart';
 
 const _cyan = Color(0xFF55D9F5);
 const _blue = Color(0xFF548CFF);
@@ -178,6 +179,11 @@ class _ChatScreenState extends State<ChatScreen> {
           SizedBox(height: 3),
           Row(children: [Icon(Icons.circle, color: Color(0xFF52E6A5), size: 7), SizedBox(width: 6), Text('Your AI companion', style: TextStyle(color: Colors.white60, fontSize: 11))]),
         ])),
+        IconButton(
+          tooltip: 'Document AI',
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DocumentAiScreen())),
+          icon: const Icon(Icons.description_rounded, color: _cyan),
+        ),
         IconButton(
           tooltip: 'Music Control',
           onPressed: () => Navigator.of(context).push(
