@@ -1,0 +1,77 @@
+import 'package:url_launcher/url_launcher.dart';
+
+/// Handles a small set of safe, on-device voice shortcuts.
+/// External apps are opened through Android app links; messages remain in
+/// the target app for the user to review and send.
+class PhoneCommandService {
+  PhoneCommandService._();
+
+  static Future<String?> handle(String rawCommand) async {
+    final command = rawCommand.trim().toLowerCase();
+    if (command.isEmpty) return null;
+
+    if (_hasAny(command, ['youtube kholo', 'open youtube', 'youtube open', 'यूट्यूब खोलो'])) {
+      return _open(const Uri(scheme: 'https', host: 'www.youtube.com'),
+          'YouTube खोल रहा हूँ।');
+    }
+    if (_hasAny(command, ['whatsapp kholo', 'open whatsapp', 'whatsapp open', 'व्हाट्सऐप खोलो', 'व्हाट्सएप खोलो'])) {
+      return _open(Uri.parse('https://wa.me/'), 'WhatsApp खोल रहा हूँ।');
+    }
+    if (_hasAny(command, ['facebook kholo', 'open facebook', 'facebook open', 'फेसबुक खोलो'])) {
+      return _open(Uri.parse('https://www.facebook.com/'), 'Facebook खोल रहा हूँ।');
+    }
+    if (_hasAny(command, ['instagram kholo', 'open instagram', 'instagram open'])) {
+      return _open(Uri.parse('https://www.instagram.com/'), 'Instagram खोल रहा हूँ।');
+    }
+    if (_hasAny(command, ['maps kholo', 'open maps', 'google maps kholo', 'मैप खोलो', 'नक्शा खोलो'])) {
+      return _open(Uri.parse('https://www.google.com/maps'), 'Google Maps खोल रहा हूँ।');
+    }
+    if (_hasAny(command, ['dialer kholo', 'open dialer', 'phone kholo', 'फोन खोलो', 'कॉल स्क्रीन खोलो'])) {
+      return _open(Uri(scheme: 'tel', path: ''), 'Phone dialer खोलने की कोशिश कर रहा हूँ।');
+    }
+
+    final whatsappText = _extractMessage(rawCommand);
+    if (whatsappText != null) {
+      final uri = Uri.https('wa.me', '/', {'text': whatsappText});
+      return _open(uri, 'WhatsApp में आपका message तैयार है। भेजने से पहले contact और message जाँचकर Send दबाएँ।');
+    }
+
+    final number = _extractPhoneNumber(rawCommand);
+    if (number != null && _hasAny(command, ['call ', 'phone ', 'dial ', 'कॉल ', 'फोन लगाओ'])) {
+      return _open(Uri(scheme: 'tel', path: number),
+          'Dialer खुल गया है। नंबर जाँचकर Call दबाएँ।');
+    }
+    return null;
+  }
+
+  static bool _hasAny(String value, List<String> phrases) =>
+      phrases.any(value.contains);
+
+  static String? _extractMessage(String raw) {
+    final lower = raw.toLowerCase();
+    final triggers = ['whatsapp message ', 'send whatsapp ', 'whatsapp par message bhejo ',
+      'व्हाट्सएप पर मैसेज भेजो ', 'व्हाट्सऐप पर संदेश भेजो '];
+    for (final trigger in triggers) {
+      final index = lower.indexOf(trigger);
+      if (index >= 0) {
+        final text = raw.substring(index + trigger.length).trim();
+        if (text.isNotEmpty) return text;
+      }
+    }
+    return null;
+  }
+
+  static String? _extractPhoneNumber(String raw) {
+    final match = RegExp(r'\\+?[0-9][0-9 ()-]{5,}[0-9]').firstMatch(raw);
+    return match?.group(0)?.replaceAll(RegExp(r'[^0-9+]'), '');
+  }
+
+  static Future<String> _open(Uri uri, String success) async {
+    try {
+      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      return opened ? success : 'यह action इस फोन पर उपलब्ध नहीं है।';
+    } catch (_) {
+      return 'App नहीं खुल पाया। संबंधित app install है और Android link खोलने की अनुमति है, यह जाँचें।';
+    }
+  }
+}
