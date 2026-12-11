@@ -442,9 +442,8 @@ jobs:
                   }
           ''')
           source = source.replace(anchor, channel + "\n" + anchor)
-          source = source.replace("          import android.Manifest", "          import android.Manifest")
           if "import android.os.Build" not in source:
-              source = source.replace("          import android.Manifest", "          import android.Manifest\n          import android.os.Build")
+              source = source.replace("import android.Manifest", "import android.Manifest\\nimport android.os.Build")
           main.write_text(source)
           manifest = base / "AndroidManifest.xml"
           ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
