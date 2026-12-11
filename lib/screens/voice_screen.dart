@@ -66,8 +66,11 @@ class _VoiceScreenState extends State<VoiceScreen> {
 
   Future<void> _loadVoiceHistory() async {
     try {
+      final prefs = await SharedPreferences.getInstance();
+      final savedId = prefs.getString('avantika_voice_session_id');
       final sessions = await _historyStore.loadSessions();
-      final session = sessions.where((s) => s.title.startsWith('Voice: ')).firstOrNull;
+      final matches = sessions.where((s) => s.id == savedId);
+      final session = matches.isEmpty ? null : matches.first;
       if (session != null && mounted) {
         setState(() {
           _voiceSessionId = session.id;
@@ -89,6 +92,8 @@ class _VoiceScreenState extends State<VoiceScreen> {
         role: role,
       );
       _voiceSessionId = saved.id;
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('avantika_voice_session_id', saved.id);
       if (_voiceHistory.length > 20) _voiceHistory.removeRange(0, _voiceHistory.length - 20);
     } catch (_) {
       // Do not block a voice reply if local history storage fails.
