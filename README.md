@@ -41,3 +41,7 @@ Never commit API keys, debug tokens, signing keys, or private credentials. The i
 
 ## Phone Automation shortcuts
 A small set of voice shortcuts can open YouTube, WhatsApp, Facebook, Instagram, Maps, or the phone dialer through Android app links. A WhatsApp message command can prefill a draft; the user must select/check the recipient and press Send. A call command opens the dialer for confirmation. This does not provide background wake-word listening or unrestricted control of third-party apps.
+
+ 
+## Hey Avantika wake phrase prototype
+Settings > Hey Avantika lets you start or stop an Android microphone foreground service while the app is open. Android shows a persistent notification while the listener is active. The prototype listens for the English phrase “Hey Avantika” using the phone's configured speech-recognition provider; speech may be processed by that provider and is not stored as raw audio by Avantika. When the phrase is detected, the notification changes and you can tap it to open the app. It does not yet launch a hands-free conversation or execute commands while the app is closed. Android version, speech provider, battery settings, and device manufacturer can affect availability. Stop standby from Settings at any time.
