@@ -223,18 +223,37 @@ class _AssistantOrbState extends State<_AssistantOrb>
 
   @override
   Widget build(BuildContext context) {
-    final style = widget.style.clamp(0, 4).toInt();
+    final style = widget.style.clamp(0, 14).toInt();
     final palettes = <List<Color>>[
       [_cyan, _blue, _purple],
       [const Color(0xFF39F5D6), const Color(0xFF168CFF), const Color(0xFF6557FF)],
       [const Color(0xFFFF8A5B), const Color(0xFFFF4FA3), const Color(0xFF8D5CFF)],
       [const Color(0xFFB8F7FF), const Color(0xFF65A8FF), const Color(0xFFB78CFF)],
       [const Color(0xFFFFD166), const Color(0xFFFF8A3D), const Color(0xFFE94B8A)],
+      [const Color(0xFF70D8FF), const Color(0xFF477BFF), const Color(0xFFB58CFF)],
+      [const Color(0xFFE5F4FF), const Color(0xFF9BAFC7), const Color(0xFF6D7D98)],
+      [const Color(0xFFB18CFF), const Color(0xFF685BFF), const Color(0xFF35C9FF)],
+      [const Color(0xFF7CFFE0), const Color(0xFF35B9C8), const Color(0xFF9C7BFF)],
+      [const Color(0xFF63E8FF), const Color(0xFF347CFF), const Color(0xFFB9F5FF)],
+      [const Color(0xFFFFD78A), const Color(0xFFFFA94D), const Color(0xFFFFE7A8)],
+      [const Color(0xFFFF648D), const Color(0xFF8D5BFF), const Color(0xFF45D7FF)],
+      [const Color(0xFF8BE9FF), const Color(0xFF37A8FF), const Color(0xFFB7FFF1)],
+      [const Color(0xFFFFF2C2), const Color(0xFFFFC45B), const Color(0xFFFF8A6B)],
+      [const Color(0xFFB88CFF), const Color(0xFF4D4B9C), const Color(0xFF52CFFF)],
     ];
     final palette = palettes[style];
-    final icons = [Icons.auto_awesome_rounded, Icons.bolt_rounded,
-      Icons.blur_on_rounded, Icons.diamond_rounded, Icons.wb_sunny_rounded];
-    final labels = ['GALAXY CORE', 'NEON PULSE', 'PLASMA FLOW', 'CRYSTAL CORE', 'SOLAR FLARE'];
+    final icons = [
+      Icons.auto_awesome_rounded, Icons.bolt_rounded, Icons.blur_on_rounded,
+      Icons.diamond_rounded, Icons.wb_sunny_rounded, Icons.scatter_plot_rounded,
+      Icons.circle_rounded, Icons.flash_on_rounded, Icons.waves_rounded,
+      Icons.hub_rounded, Icons.all_inclusive_rounded, Icons.merge_type_rounded,
+      Icons.water_drop_rounded, Icons.star_rounded, Icons.blur_circular_rounded,
+    ];
+    final labels = [
+      'GALAXY CORE', 'NEON PULSE', 'PLASMA FLOW', 'CRYSTAL CORE', 'SOLAR FLARE',
+      'QUANTUM CORE', 'LIQUID METAL', 'THUNDER CORE', 'AURORA CORE', 'DIGITAL CORE',
+      'INFINITY CORE', 'FUSION CORE', 'AQUA CORE', 'STELLAR CORE', 'BLACK HOLE',
+    ];
 
     return SizedBox(
       width: 230,
@@ -334,6 +353,63 @@ class _AssistantOrbState extends State<_AssistantOrb>
               )),
             ],
 
+            if (style == 5) ...[
+              Transform.rotate(angle: angle, child: _OrbEllipse(size: 218, height: 72, color: palette[0])),
+              Transform.rotate(angle: -angle, child: _OrbEllipse(size: 218, height: 72, color: palette[2])),
+              Transform.rotate(angle: angle * .5, child: _OrbRing(size: 174, color: palette[1], width: 2)),
+              for (int n = 0; n < 6; n++) Transform.rotate(angle: angle + n * math.pi / 3, child: SizedBox(width: 208, height: 208, child: Align(alignment: Alignment.topCenter, child: _OrbDot()))),
+            ],
+            if (style == 6) ...[
+              Transform.rotate(angle: angle * .45, child: _OrbRing(size: 216, color: palette[0], width: 5)),
+              Transform.rotate(angle: -angle * .8, child: _OrbEllipse(size: 190, height: 118, color: palette[1])),
+              Transform.rotate(angle: angle, child: _OrbEllipse(size: 164, height: 76, color: palette[2])),
+            ],
+            if (style == 7) ...[
+              Transform.rotate(angle: angle, child: CustomPaint(size: const Size(220, 220), painter: _SolarRaysPainter(color: palette[0]))),
+              Transform.rotate(angle: -angle * 1.3, child: _CrystalFrame(size: 184, color: palette[2])),
+              _OrbRing(size: 148, color: palette[1], width: 2.5),
+            ],
+            if (style == 8) ...[
+              Transform.rotate(angle: angle * .35, child: _OrbEllipse(size: 220, height: 105, color: palette[0])),
+              Transform.rotate(angle: -angle * .55, child: _OrbEllipse(size: 194, height: 132, color: palette[1])),
+              Transform.rotate(angle: angle * .8, child: _OrbEllipse(size: 166, height: 92, color: palette[2])),
+              _OrbRing(size: 208, color: palette[0], width: 1.2),
+            ],
+            if (style == 9) ...[
+              Transform.rotate(angle: angle, child: _CrystalFrame(size: 206, color: palette[0])),
+              Transform.rotate(angle: -angle, child: _CrystalFrame(size: 164, color: palette[2])),
+              Transform.rotate(angle: angle * .7, child: _OrbRing(size: 220, color: palette[1], width: 1.2)),
+              for (int n = 0; n < 4; n++) Transform.rotate(angle: angle + n * math.pi / 2, child: SizedBox(width: 218, height: 218, child: Align(alignment: Alignment.topCenter, child: _OrbStar(size: 5)))),
+            ],
+            if (style == 10) ...[
+              Transform.rotate(angle: angle, child: _OrbEllipse(size: 214, height: 104, color: palette[0])),
+              Transform.rotate(angle: math.pi / 2 - angle, child: _OrbEllipse(size: 214, height: 104, color: palette[2])),
+              Transform.rotate(angle: angle * .5, child: _OrbRing(size: 154, color: palette[1], width: 1.8)),
+            ],
+            if (style == 11) ...[
+              Transform.rotate(angle: angle, child: _OrbEllipse(size: 220, height: 82, color: palette[0])),
+              Transform.rotate(angle: -angle, child: _OrbEllipse(size: 220, height: 82, color: palette[1])),
+              Transform.rotate(angle: angle * .7, child: _OrbRing(size: 180, color: palette[2], width: 2.4)),
+              Positioned(top: 20, left: 34, child: _OrbDot()),
+              Positioned(bottom: 20, right: 34, child: _OrbDot()),
+            ],
+            if (style == 12) ...[
+              Transform.rotate(angle: angle * .6, child: _OrbRing(size: 212, color: palette[0], width: 1.8)),
+              Transform.rotate(angle: -angle, child: _OrbEllipse(size: 184, height: 118, color: palette[1])),
+              for (int n = 0; n < 5; n++) Transform.rotate(angle: -angle + n * math.pi * 2 / 5, child: SizedBox(width: 214, height: 214, child: Align(alignment: Alignment.topCenter, child: _OrbDot()))),
+            ],
+            if (style == 13) ...[
+              Transform.rotate(angle: angle * .25, child: CustomPaint(size: const Size(224, 224), painter: _SolarRaysPainter(color: palette[0]))),
+              Transform.rotate(angle: -angle, child: _OrbRing(size: 190, color: palette[2], width: 1.4)),
+              Positioned(top: 14, left: 44, child: _OrbStar(size: 7)),
+              Positioned(bottom: 16, right: 38, child: _OrbStar(size: 6)),
+              Positioned(top: 50, right: 15, child: _OrbDot()),
+            ],
+            if (style == 14) ...[
+              Transform.rotate(angle: angle * 1.2, child: _OrbEllipse(size: 220, height: 68, color: palette[0])),
+              Transform.rotate(angle: -angle * .8, child: _OrbEllipse(size: 196, height: 58, color: palette[2])),
+              Transform.rotate(angle: angle * .4, child: _OrbRing(size: 174, color: palette[1], width: 3)),
+            ],
             Transform.scale(
               scale: pulse,
               child: Container(
@@ -636,10 +712,14 @@ class _OrbStylePicker extends StatelessWidget {
   const _OrbStylePicker({required this.selected, required this.onChanged});
   final int selected;
   final ValueChanged<int> onChanged;
-  static const names = ['Galaxy', 'Neon', 'Plasma', 'Crystal', 'Solar'];
-  static const colors = [Color(0xFF62EAF5), Color(0xFF39F5D6), Color(0xFFFF8A5B), Color(0xFFB8F7FF), Color(0xFFFFD166)];
+  static const names = ['Galaxy', 'Neon', 'Plasma', 'Crystal', 'Solar', 'Quantum', 'Liquid Metal', 'Thunder', 'Aurora', 'Digital', 'Infinity', 'Fusion', 'Aqua', 'Stellar', 'Black Hole'];
+  static const colors = [
+    Color(0xFF62EAF5), Color(0xFF39F5D6), Color(0xFFFF8A5B), Color(0xFFB8F7FF), Color(0xFFFFD166),
+    Color(0xFF70D8FF), Color(0xFFE5F4FF), Color(0xFFB18CFF), Color(0xFF7CFFE0), Color(0xFF63E8FF),
+    Color(0xFFFFD78A), Color(0xFFFF648D), Color(0xFF8BE9FF), Color(0xFFFFF2C2), Color(0xFFB88CFF),
+  ];
   @override
-  Widget build(BuildContext context) => Wrap(spacing: 8, runSpacing: 8, children: List.generate(5, (i) => InkWell(
+  Widget build(BuildContext context) => Wrap(spacing: 8, runSpacing: 8, children: List.generate(names.length, (i) => InkWell(
     borderRadius: BorderRadius.circular(16), onTap: () => onChanged(i),
     child: AnimatedContainer(duration: const Duration(milliseconds: 180), padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10), decoration: BoxDecoration(color: selected == i ? colors[i].withOpacity(.18) : Colors.white.withOpacity(.045), borderRadius: BorderRadius.circular(16), border: Border.all(color: selected == i ? colors[i] : Colors.white24)), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.circle, size: 10, color: colors[i]), const SizedBox(width: 7), Text(names[i], style: TextStyle(fontSize: 12, fontWeight: selected == i ? FontWeight.w800 : FontWeight.w500))]))
   )));
