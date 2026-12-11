@@ -232,8 +232,9 @@ class _VoiceScreenState extends State<VoiceScreen> {
   Future<String?> _handleReminderCommand(String question) async {
     final q = question.trim();
     final patterns = <RegExp>[
-      RegExp(r'(?:remind me to|remind me|set a reminder for)\s+(.+?)\s+in\s+(\\d+)\s+(minutes?|mins?|hours?|hrs?)', caseSensitive: false),
-      RegExp(r'(?:yaad dilana|mujhe yaad dilana)\s+(.+?)\s+(\\d+)\s+(minute|minutes|min|ghante|ghanta|hour|hours)\s+baad', caseSensitive: false),
+      RegExp(r'(?:remind me to|remind me|set a reminder for)\s+(.+?)\s+in\s+(\d+)\s+(minutes?|mins?|hours?|hrs?)', caseSensitive: false),
+      RegExp(r'(?:mujhe\s+)?yaad\s+dilana\s+(.+?)\s+(\d+)\s+(minute|minutes|min|ghante|ghanta|hour|hours)\s+baad', caseSensitive: false),
+      RegExp(r'mujhe\s+(.+?)\s+yaad\s+dilana\s+(\d+)\s+(minute|minutes|min|ghante|ghanta|hour|hours)\s+baad', caseSensitive: false),
     ];
     for (final pattern in patterns) {
       final match = pattern.firstMatch(q);
