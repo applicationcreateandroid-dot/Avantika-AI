@@ -7,6 +7,7 @@ import 'screens/chat_screen.dart';
 import 'screens/voice_screen.dart';
 import 'screens/history_screen.dart';
 import 'services/notification_access_service.dart';
+import 'services/wake_word_access_service.dart';
 
 const _bg = Color(0xFF080D1B);
 const _panel = Color(0xFF17243B);
@@ -673,8 +674,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     const SizedBox(height: 9),
     const _PreferenceTile(icon: Icons.palette_outlined, title: 'Theme', value: 'Midnight glass • Cyan / Blue / Purple'),
     const SizedBox(height: 9),
-    const _PreferenceTile(icon: Icons.hearing_rounded, title: 'Hey Avantika', value: 'Wake-word support — next update'),
-    const SizedBox(height: 9),
+    const Text('Hey Avantika • Background Voice', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+    const SizedBox(height: 8),
+    const WakeWordCard(),
+    const SizedBox(height: 12),
     const Text('Notification AI', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
     const SizedBox(height: 8),
     const NotificationAccessCard(),
@@ -683,6 +686,99 @@ class _SettingsScreenState extends State<SettingsScreen> {
   ]);
 }
 
+
+
+class WakeWordCard extends StatefulWidget {
+  const WakeWordCard({super.key});
+  @override
+  State<WakeWordCard> createState() => _WakeWordCardState();
+}
+
+class _WakeWordCardState extends State<WakeWordCard> {
+  bool _running = false;
+  bool _detected = false;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _refresh();
+  }
+
+  Future<void> _refresh() async {
+    try {
+      final running = await WakeWordAccessService.isRunning();
+      final detected = await WakeWordAccessService.wasDetected();
+      if (mounted) setState(() { _running = running; _detected = detected; });
+    } catch (_) {
+      if (mounted) setState(() { _running = false; });
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _toggle() async {
+    setState(() => _loading = true);
+    try {
+      if (_running) {
+        await WakeWordAccessService.stop();
+      } else {
+        await WakeWordAccessService.start();
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+      await _refresh();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Voice standby could not start. Allow microphone permission, then try again.')),
+        );
+      }
+      await _refresh();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => _GlassCard(child: Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Row(children: [
+        Icon(Icons.hearing_rounded, color: _running ? const Color(0xFF52E6A5) : _cyan, size: 22),
+        const SizedBox(width: 10),
+        const Expanded(child: Text('Wake phrase listener', style: TextStyle(fontWeight: FontWeight.w800))),
+        Icon(_running ? Icons.check_circle_rounded : Icons.power_settings_new_rounded,
+          color: _running ? const Color(0xFF52E6A5) : Colors.white54, size: 19),
+      ]),
+      const SizedBox(height: 7),
+      Text(_running
+        ? 'Standby is running • Say “Hey Avantika”.'
+        : 'Off • Start it while Avantika is open to enable the foreground microphone service.',
+        style: const TextStyle(color: Colors.white60, fontSize: 11, height: 1.4)),
+      if (_detected) ...[
+        const SizedBox(height: 7),
+        const Text('Wake phrase detected. Tap the ongoing notification to open Avantika.',
+          style: TextStyle(color: _cyan, fontSize: 11, height: 1.4)),
+      ],
+      const SizedBox(height: 10),
+      Wrap(spacing: 8, children: [
+        FilledButton.icon(
+          onPressed: _loading ? null : _toggle,
+          icon: Icon(_running ? Icons.stop_rounded : Icons.mic_rounded, size: 17),
+          label: Text(_running ? 'Stop standby' : 'Start standby'),
+          style: FilledButton.styleFrom(backgroundColor: _running ? const Color(0xFF53334A) : _blue, foregroundColor: Colors.white),
+        ),
+        TextButton.icon(
+          onPressed: _loading ? null : _refresh,
+          icon: const Icon(Icons.refresh_rounded, size: 16),
+          label: const Text('Refresh'),
+        ),
+      ]),
+      if (_loading) const LinearProgressIndicator(minHeight: 2),
+      const SizedBox(height: 5),
+      const Text('A persistent Android notification is shown while listening. The phone’s speech-recognition provider processes speech; raw audio is not saved by Avantika. Detection only alerts you and opens the app when you tap the notification—voice commands are not executed in the background yet. Stop standby any time here.',
+        style: TextStyle(color: Colors.white38, fontSize: 10, height: 1.45)),
+    ],
+  ));
+}
 
 class NotificationAccessCard extends StatefulWidget {
   const NotificationAccessCard({super.key});
