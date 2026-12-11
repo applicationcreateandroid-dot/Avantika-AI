@@ -97,3 +97,6 @@ Open Chat and tap the home icon. Connect an existing Home Assistant instance usi
 
 ## Coding Assistant (MVP)
 Open Chat and tap the `</>` code icon. Choose Generate code, Explain code, Debug code, Review code or Write tests; select a programming language, describe the task and optionally paste existing code. Avantika sends the prompt and supplied code to Firebase AI Logic/Gemini only after you tap **Ask Avantika**. You can select and copy the result. This MVP does not compile, run or execute code, and generated code must be reviewed and tested before use. Never paste passwords, API keys, access tokens or other secrets. Firebase setup and internet access are required.
+
+## Security Center (MVP)
+Open Chat and tap the shield icon. Security Center checks whether Notification Access is enabled and whether the wake listener is running (when the Android bridge is available). It provides a shortcut to Notification Access settings, can stop the wake listener, explains where to review microphone, camera/photo, notification and alarm permissions in Android Settings, and lets you clear Avantika's locally saved AI memory after confirmation. It does not claim to inspect every Android permission automatically. Clearing AI memory does not delete chat history, reminders or imported files. Device-specific permission behavior needs physical-phone validation.
