@@ -5,11 +5,11 @@ import 'screens/chat_screen.dart';
 import 'screens/voice_screen.dart';
 import 'screens/history_screen.dart';
 
-const _bg = Color(0xFF070B18);
-const _panel = Color(0xFF121C31);
-const _cyan = Color(0xFF54E3F2);
-const _blue = Color(0xFF548CFF);
-const _purple = Color(0xFF9A78FF);
+const _bg = Color(0xFF080D1B);
+const _panel = Color(0xFF17243B);
+const _cyan = Color(0xFF62EAF5);
+const _blue = Color(0xFF4F91FF);
+const _purple = Color(0xFF9270FF);
 const _pink = Color(0xFFE18CFF);
 
 Future<void> main() async {
@@ -116,11 +116,11 @@ class _BottomNav extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(12, 5, 12, 10),
     child: ClipRRect(borderRadius: BorderRadius.circular(27), child: BackdropFilter(
       filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-      child: Container(height: 72, decoration: BoxDecoration(color: const Color(0xE6192942), borderRadius: BorderRadius.circular(27), border: Border.all(color: Colors.white.withOpacity(.13))),
+      child: Container(height: 84, decoration: BoxDecoration(color: const Color(0xE6192942), borderRadius: BorderRadius.circular(27), border: Border.all(color: Colors.white.withOpacity(.13))),
         child: Row(children: [
           _NavItem(icon: Icons.home_rounded, label: 'Home', active: selected == 0, onTap: () => onSelect(0)),
           _NavItem(icon: Icons.chat_bubble_rounded, label: 'Chat', active: selected == 1, onTap: () => onSelect(1)),
-          Expanded(child: Center(child: Transform.translate(offset: const Offset(0, -9), child: GestureDetector(onTap: () => onSelect(2), child: Container(width: 62, height: 62, decoration: BoxDecoration(shape: BoxShape.circle, gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [_cyan, _blue, _purple]), boxShadow: [BoxShadow(color: _cyan.withOpacity(.32), blurRadius: 22, spreadRadius: 1)], border: Border.all(color: Colors.white.withOpacity(.7), width: 1.4)), child: Icon(voiceActive ? Icons.pause_rounded : Icons.mic_rounded, color: _bg, size: 29)))))),
+          Expanded(child: Center(child: Transform.translate(offset: const Offset(0, -7), child: GestureDetector(onTap: () => onSelect(2), child: Container(width: 58, height: 58, decoration: BoxDecoration(shape: BoxShape.circle, gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [_cyan, _blue, _purple]), boxShadow: [BoxShadow(color: _cyan.withOpacity(.32), blurRadius: 22, spreadRadius: 1)], border: Border.all(color: Colors.white.withOpacity(.7), width: 1.4)), child: Icon(voiceActive ? Icons.pause_rounded : Icons.mic_rounded, color: _bg, size: 29)))))),
           _NavItem(icon: Icons.history_rounded, label: 'History', active: selected == 3, onTap: () => onSelect(3)),
           _NavItem(icon: Icons.settings_rounded, label: 'Settings', active: selected == 4, onTap: () => onSelect(4)),
         ]),
@@ -402,24 +402,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
     ('Focus', 'Short, clear and distraction-free replies', Icons.center_focus_strong_rounded),
   ];
   @override
-  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(20, 18, 20, 28), children: [
+  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(18, 12, 18, 18), children: [
     const Text('Personalise', style: TextStyle(color: _cyan, fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.w800)),
     const SizedBox(height: 8),
-    const Text('Settings', style: TextStyle(fontSize: 29, fontWeight: FontWeight.w800)),
+    const Text('Settings', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
     const SizedBox(height: 5),
     const Text('Make Avantika feel like your own.', style: TextStyle(color: Colors.white54)),
-    const SizedBox(height: 23),
+    const SizedBox(height: 16),
     const Text('Choose assistant mode', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-    const SizedBox(height: 11),
+    const SizedBox(height: 8),
     for (int i = 0; i < _modes.length; i++) ...[
       _ModeTile(icon: _modes[i].$3, title: _modes[i].$1, subtitle: _modes[i].$2, selected: _mode == i, onTap: () => setState(() => _mode = i)),
-      const SizedBox(height: 9),
+      const SizedBox(height: 7),
     ],
-    const SizedBox(height: 12),
-    const Text('Preferences', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-    const SizedBox(height: 10),
-    const _PreferenceTile(icon: Icons.language_rounded, title: 'Language', value: 'Hindi / English'),
     const SizedBox(height: 9),
+    const Text('Preferences', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+    const SizedBox(height: 7),
+    const _PreferenceTile(icon: Icons.language_rounded, title: 'Language', value: 'Hindi / English'),
+    const SizedBox(height: 6),
     const _PreferenceTile(icon: Icons.record_voice_over_rounded, title: 'Voice', value: 'Installed Android voices'),
     const SizedBox(height: 9),
     const _PreferenceTile(icon: Icons.palette_outlined, title: 'Theme', value: 'Midnight glass • Cyan / Blue / Purple'),
@@ -434,12 +434,12 @@ class _ModeTile extends StatelessWidget {
   const _ModeTile({required this.icon, required this.title, required this.subtitle, required this.selected, required this.onTap});
   final IconData icon; final String title, subtitle; final bool selected; final VoidCallback onTap;
   @override
-  Widget build(BuildContext context) => InkWell(onTap: onTap, borderRadius: BorderRadius.circular(19), child: AnimatedContainer(duration: const Duration(milliseconds: 180), padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: selected ? _blue.withOpacity(.16) : _panel.withOpacity(.78), borderRadius: BorderRadius.circular(19), border: Border.all(color: selected ? _cyan.withOpacity(.65) : Colors.white.withOpacity(.09))), child: Row(children: [
-    Container(width: 42, height: 42, decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [selected ? _cyan : _blue.withOpacity(.7), _purple.withOpacity(.8)])), child: Icon(icon, color: _bg, size: 21)),
+  Widget build(BuildContext context) => InkWell(onTap: onTap, borderRadius: BorderRadius.circular(19), child: AnimatedContainer(duration: const Duration(milliseconds: 180), padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10), decoration: BoxDecoration(color: selected ? _blue.withOpacity(.20) : _panel.withOpacity(.78), borderRadius: BorderRadius.circular(19), border: Border.all(color: selected ? _cyan.withOpacity(.65) : Colors.white.withOpacity(.09))), child: Row(children: [
+    Container(width: 38, height: 38, decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [selected ? _cyan : _blue.withOpacity(.7), _purple.withOpacity(.8)])), child: Icon(icon, color: _bg, size: 21)),
     const SizedBox(width: 13),
     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
-      const SizedBox(height: 3), Text(subtitle, style: const TextStyle(color: Colors.white60, fontSize: 11)),
+      const SizedBox(height: 3), Text(subtitle, style: const TextStyle(color: Colors.white60, fontSize: 10)),
     ])),
     Icon(selected ? Icons.check_circle_rounded : Icons.circle_outlined, color: selected ? _cyan : Colors.white30, size: 20),
   ])));
@@ -453,8 +453,8 @@ class _PreferenceTile extends StatelessWidget {
     Icon(icon, color: _cyan, size: 21), const SizedBox(width: 13),
     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-      const SizedBox(height: 3), Text(value, style: const TextStyle(color: Colors.white54, fontSize: 11)),
+      const SizedBox(height: 3), Text(value, style: const TextStyle(color: Colors.white60, fontSize: 10)),
     ])),
-    const Icon(Icons.chevron_right_rounded, color: Colors.white38),
-  ]));
+    const Icon(Icons.chevron_right_rounded, color: Colors.white54, size: 21),
+  ]))));
 }
