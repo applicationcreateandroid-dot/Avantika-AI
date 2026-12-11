@@ -36,7 +36,8 @@ const _modes = <_VoiceMode>[
 ];
 
 class VoiceScreen extends StatefulWidget {
-  const VoiceScreen({super.key});
+  const VoiceScreen({super.key, this.autoListen = false});
+  final bool autoListen;
   @override
   State<VoiceScreen> createState() => _VoiceScreenState();
 }
@@ -61,9 +62,25 @@ class _VoiceScreenState extends State<VoiceScreen> {
   @override
   void initState() {
     super.initState();
-    _loadSettings();
+    if (widget.autoListen) {
+      _startWakeConversation();
+    } else {
+      _loadSettings();
+    }
     _loadVoices();
     _loadVoiceHistory();
+  }
+
+  Future<void> _startWakeConversation() async {
+    await _loadSettings();
+    if (!mounted) return;
+    setState(() {
+      _mode = 1;
+      _liveEnabled = true;
+      _heard = 'Hey Avantika detected. I am listening...';
+    });
+    await _saveSettings();
+    if (mounted) await _startListening();
   }
 
   Future<void> _loadVoiceHistory() async {
