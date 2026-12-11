@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'services/firebase_bootstrap.dart';
 import 'screens/chat_screen.dart';
 import 'screens/voice_screen.dart';
@@ -44,6 +45,24 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _page = 0;
   bool _voiceOpen = false;
+  int _orbStyle = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadOrbStyle();
+  }
+
+  Future<void> _loadOrbStyle() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (mounted) setState(() => _orbStyle = prefs.getInt('avantika_orb_style') ?? 0);
+  }
+
+  Future<void> _setOrbStyle(int style) async {
+    setState(() => _orbStyle = style);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('avantika_orb_style', style);
+  }
   int get _navSelection => _page == 0 ? 0 : _page == 1 ? 1 : _page == 2 ? 3 : 4;
 
   Future<void> _openVoice() async {
@@ -72,7 +91,7 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
-    final pages = [HomeScreen(onChatTap: () => setState(() => _page = 1)), const ChatScreen(), const HistoryScreen(), const SettingsScreen()];
+    final pages = [HomeScreen(onChatTap: () => setState(() => _page = 1), orbStyle: _orbStyle), const ChatScreen(), const HistoryScreen(), SettingsScreen(orbStyle: _orbStyle, onOrbStyleChanged: _setOrbStyle)];
     return Scaffold(
       appBar: AppBar(
         backgroundColor: _bg,
@@ -143,8 +162,9 @@ class _NavItem extends StatelessWidget {
 }
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.onChatTap});
+  const HomeScreen({super.key, required this.onChatTap, required this.orbStyle});
   final VoidCallback onChatTap;
+  final int orbStyle;
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(22, 16, 22, 26), children: [
     const Text('YOUR AI COMPANION', style: TextStyle(color: _cyan, letterSpacing: 2.2, fontSize: 10, fontWeight: FontWeight.w800)),
@@ -153,7 +173,7 @@ class HomeScreen extends StatelessWidget {
     const SizedBox(height: 5),
     const Text('What shall we\ndo today?', style: TextStyle(fontSize: 31, height: 1.13, fontWeight: FontWeight.w800, letterSpacing: -.6)),
     const SizedBox(height: 14),
-    const Center(child: _AssistantOrb()),
+    Center(child: _AssistantOrb(style: orbStyle)),
     const SizedBox(height: 2),
     const Center(child: Text('AVANTIKA IS READY', style: TextStyle(color: _cyan, fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.w800))),
     const SizedBox(height: 7),
@@ -179,7 +199,8 @@ class HomeScreen extends StatelessWidget {
 }
 
 class _AssistantOrb extends StatefulWidget {
-  const _AssistantOrb();
+  const _AssistantOrb({required this.style});
+  final int style;
   @override
   State<_AssistantOrb> createState() => _AssistantOrbState();
 }
@@ -198,7 +219,18 @@ class _AssistantOrbState extends State<_AssistantOrb>
   }
 
   @override
-  Widget build(BuildContext context) => SizedBox(
+  Widget build(BuildContext context) {
+    final palettes = <List<Color>>[
+      [_cyan, _blue, _purple],
+      [const Color(0xFF39F5D6), const Color(0xFF168CFF), const Color(0xFF6557FF)],
+      [const Color(0xFFFF8A5B), const Color(0xFFFF4FA3), const Color(0xFF8D5CFF)],
+      [const Color(0xFFB8F7FF), const Color(0xFF65A8FF), const Color(0xFFB78CFF)],
+      [const Color(0xFFFFD166), const Color(0xFFFF8A3D), const Color(0xFFE94B8A)],
+    ];
+    final palette = palettes[widget.style.clamp(0, 4)];
+    final orbIcons = [Icons.auto_awesome_rounded, Icons.bolt_rounded, Icons.blur_on_rounded, Icons.diamond_rounded, Icons.wb_sunny_rounded];
+    final icon = orbIcons[widget.style.clamp(0, 4)];
+    return SizedBox(
     width: 218,
     height: 218,
     child: AnimatedBuilder(
@@ -299,7 +331,7 @@ class _AssistantOrbState extends State<_AssistantOrb>
                 gradient: const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [_cyan, _blue, _purple],
+                  colors: palette,
                 ),
                 boxShadow: [
                   BoxShadow(color: _cyan.withOpacity(.42), blurRadius: 34, spreadRadius: 3),
@@ -321,7 +353,7 @@ class _AssistantOrbState extends State<_AssistantOrb>
                 ),
                 Transform.rotate(
                   angle: -angle,
-                  child: const Icon(Icons.auto_awesome_rounded, color: _bg, size: 51),
+                  child: Icon(icon, color: _bg, size: widget.style == 3 ? 46 : 51),
                 ),
               ]),
             ),
@@ -344,6 +376,7 @@ class _AssistantOrbState extends State<_AssistantOrb>
       },
     ),
   );
+  }
 }
 
 class _OrbStar extends StatelessWidget {
@@ -387,7 +420,9 @@ class _QuickTile extends StatelessWidget {
 }
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({super.key, required this.orbStyle, required this.onOrbStyleChanged});
+  final int orbStyle;
+  final ValueChanged<int> onOrbStyleChanged;
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
@@ -416,6 +451,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       const SizedBox(height: 7),
     ],
     const SizedBox(height: 9),
+    const Text('Orb style', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+    const SizedBox(height: 8),
+    _OrbStylePicker(selected: widget.orbStyle, onChanged: widget.onOrbStyleChanged),
+    const SizedBox(height: 14),
     const Text('Preferences', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
     const SizedBox(height: 7),
     const _PreferenceTile(icon: Icons.language_rounded, title: 'Language', value: 'Hindi / English'),
@@ -457,4 +496,18 @@ class _PreferenceTile extends StatelessWidget {
     ])),
     const Icon(Icons.chevron_right_rounded, color: Colors.white54, size: 21),
   ]));
+}
+
+
+class _OrbStylePicker extends StatelessWidget {
+  const _OrbStylePicker({required this.selected, required this.onChanged});
+  final int selected;
+  final ValueChanged<int> onChanged;
+  static const names = ['Galaxy', 'Neon', 'Plasma', 'Crystal', 'Solar'];
+  static const colors = [Color(0xFF62EAF5), Color(0xFF39F5D6), Color(0xFFFF8A5B), Color(0xFFB8F7FF), Color(0xFFFFD166)];
+  @override
+  Widget build(BuildContext context) => Wrap(spacing: 8, runSpacing: 8, children: List.generate(5, (i) => InkWell(
+    borderRadius: BorderRadius.circular(16), onTap: () => onChanged(i),
+    child: AnimatedContainer(duration: const Duration(milliseconds: 180), padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10), decoration: BoxDecoration(color: selected == i ? colors[i].withOpacity(.18) : Colors.white.withOpacity(.045), borderRadius: BorderRadius.circular(16), border: Border.all(color: selected == i ? colors[i] : Colors.white24)), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.circle, size: 10, color: colors[i]), const SizedBox(width: 7), Text(names[i], style: TextStyle(fontSize: 12, fontWeight: selected == i ? FontWeight.w800 : FontWeight.w500))]))
+  )));
 }
