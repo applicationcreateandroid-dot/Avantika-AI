@@ -401,7 +401,7 @@ jobs:
           '''))
           main = next(Path("android/app/src/main/kotlin").rglob("MainActivity.kt"))
           source = main.read_text()
-          anchor = '                  MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "avantika/wake").setMethodCallHandler { call, result ->'
+          anchor = 'MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "avantika/wake").setMethodCallHandler { call, result ->'
           if anchor not in source:
               raise SystemExit("Wake channel insertion anchor not found")
           channel = dedent('''\
