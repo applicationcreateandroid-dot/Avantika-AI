@@ -223,7 +223,7 @@ class _AssistantOrbState extends State<_AssistantOrb>
 
   @override
   Widget build(BuildContext context) {
-    final style = widget.style.clamp(0, 4);
+    final style = widget.style.clamp(0, 4).toInt();
     final palettes = <List<Color>>[
       [_cyan, _blue, _purple],
       [const Color(0xFF39F5D6), const Color(0xFF168CFF), const Color(0xFF6557FF)],
