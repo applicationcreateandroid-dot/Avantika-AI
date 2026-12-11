@@ -113,7 +113,7 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
-    final pages = [HomeScreen(onChatTap: () => setState(() => _page = 1), orbStyle: _orbStyle), const ChatScreen(), const HistoryScreen(), SettingsScreen(orbStyle: _orbStyle, onOrbStyleChanged: _setOrbStyle)];
+    final pages = [HomeScreen(onChatTap: () => setState(() => _page = 1), onSettingsTap: () => setState(() => _page = 3), orbStyle: _orbStyle), const ChatScreen(), const HistoryScreen(), SettingsScreen(orbStyle: _orbStyle, onOrbStyleChanged: _setOrbStyle)];
     return Scaffold(
       appBar: AppBar(
         backgroundColor: _bg,
@@ -184,41 +184,120 @@ class _NavItem extends StatelessWidget {
 }
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.onChatTap, required this.orbStyle});
+  const HomeScreen({
+    super.key,
+    required this.onChatTap,
+    required this.onSettingsTap,
+    required this.orbStyle,
+  });
   final VoidCallback onChatTap;
+  final VoidCallback onSettingsTap;
   final int orbStyle;
+
   @override
-  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(22, 16, 22, 26), children: [
-    const Text('YOUR AI COMPANION', style: TextStyle(color: _cyan, letterSpacing: 2.2, fontSize: 10, fontWeight: FontWeight.w800)),
-    const SizedBox(height: 10),
-    const Text('Hello, there ✨', style: TextStyle(color: Colors.white70, fontSize: 16)),
-    const SizedBox(height: 5),
-    const Text('What shall we\ndo today?', style: TextStyle(fontSize: 31, height: 1.13, fontWeight: FontWeight.w800, letterSpacing: -.6)),
-    const SizedBox(height: 10),
-    const SizedBox(height: 8),
-    Center(child: _AssistantOrb(style: orbStyle)),
-    const SizedBox(height: 2),
-    const Center(child: Text('AVANTIKA IS READY', style: TextStyle(color: _cyan, fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.w800))),
-    const SizedBox(height: 7),
-    const Center(child: Text('Tap the mic to start talking', style: TextStyle(color: Colors.white54, fontSize: 12))),
-    const SizedBox(height: 24),
-    const Text('Quick access', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-    const SizedBox(height: 12),
-    Row(children: [
-      Expanded(child: _QuickTile(icon: Icons.chat_bubble_outline_rounded, title: 'Start chat', subtitle: 'Ask anything', color: _cyan, onTap: onChatTap)),
-      const SizedBox(width: 10),
-      const Expanded(child: _QuickTile(icon: Icons.auto_awesome_rounded, title: 'Smart help', subtitle: 'Ideas & answers', color: _purple)),
-    ]),
-    const SizedBox(height: 16),
-    const _GlassCard(child: Row(children: [
-      Icon(Icons.translate_rounded, color: _cyan, size: 23), SizedBox(width: 13),
-      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Hindi + English', style: TextStyle(fontWeight: FontWeight.w700)),
-        SizedBox(height: 3), Text('Talk or type in the language you prefer.', style: TextStyle(color: Colors.white60, fontSize: 12)),
-      ])),
-      Icon(Icons.check_circle_rounded, color: Color(0xFF52E6A5), size: 18),
-    ])),
-  ]);
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final compact = constraints.maxHeight < 700 || constraints.maxWidth < 360;
+      final horizontal = constraints.maxWidth < 380 ? 16.0 : 22.0;
+      return ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(horizontal, compact ? 10 : 16, horizontal, 34),
+        children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('YOUR AI COMPANION', style: TextStyle(
+                  color: _cyan, letterSpacing: 2.2, fontSize: 10, fontWeight: FontWeight.w800,
+                )),
+                const SizedBox(height: 8),
+                const Text('Hello, there ✨', style: TextStyle(color: Colors.white70, fontSize: 16)),
+                const SizedBox(height: 4),
+                Text('What shall we\\ndo today?', style: TextStyle(
+                  fontSize: compact ? 27 : 31, height: 1.13, fontWeight: FontWeight.w800, letterSpacing: -.6,
+                )),
+                SizedBox(height: compact ? 2 : 8),
+                Center(child: Transform.scale(
+                  scale: compact ? .88 : 1,
+                  child: _AssistantOrb(style: orbStyle),
+                )),
+                const SizedBox(height: 1),
+                const Center(child: Text('AVANTIKA IS READY', style: TextStyle(
+                  color: _cyan, fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.w800,
+                ))),
+                const SizedBox(height: 6),
+                const Center(child: Text('Tap the mic below to start talking', style: TextStyle(
+                  color: Colors.white54, fontSize: 12,
+                ))),
+                SizedBox(height: compact ? 18 : 24),
+                const Text('Quick access', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 10),
+                Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Expanded(child: _QuickTile(
+                    icon: Icons.chat_bubble_outline_rounded,
+                    title: 'Start chat',
+                    subtitle: 'Ask anything',
+                    color: _cyan,
+                    onTap: onChatTap,
+                  )),
+                  const SizedBox(width: 10),
+                  Expanded(child: _QuickTile(
+                    icon: Icons.auto_awesome_rounded,
+                    title: 'Smart help',
+                    subtitle: 'Ideas & answers',
+                    color: _purple,
+                    onTap: onChatTap,
+                  )),
+                ]),
+                const SizedBox(height: 10),
+                InkWell(
+                  onTap: onSettingsTap,
+                  borderRadius: BorderRadius.circular(18),
+                  child: _GlassCard(child: Row(children: [
+                    Container(
+                      width: 42, height: 42,
+                      decoration: BoxDecoration(
+                        color: _blue.withOpacity(.14),
+                        borderRadius: BorderRadius.circular(13),
+                      ),
+                      child: const Icon(Icons.tune_rounded, color: _cyan),
+                    ),
+                    const SizedBox(width: 12),
+                    const Expanded(child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Personalise in Settings', style: TextStyle(fontWeight: FontWeight.w800)),
+                        SizedBox(height: 3),
+                        Text('Orb styles, reminders, voice and notifications',
+                          style: TextStyle(color: Colors.white60, fontSize: 11)),
+                      ],
+                    )),
+                    const Icon(Icons.chevron_right_rounded, color: Colors.white54),
+                  ])),
+                ),
+                const SizedBox(height: 12),
+                const _GlassCard(child: Row(children: [
+                  Icon(Icons.translate_rounded, color: _cyan, size: 23),
+                  SizedBox(width: 13),
+                  Expanded(child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Hindi + English', style: TextStyle(fontWeight: FontWeight.w700)),
+                      SizedBox(height: 3),
+                      Text('Talk or type in the language you prefer.',
+                        style: TextStyle(color: Colors.white60, fontSize: 12)),
+                    ],
+                  )),
+                  Icon(Icons.check_circle_rounded, color: Color(0xFF52E6A5), size: 18),
+                ])),
+              ],
+            ),
+          ),
+        ],
+      );
+    },
+  );
 }
 
 
