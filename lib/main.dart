@@ -6,6 +6,7 @@ import 'services/firebase_bootstrap.dart';
 import 'screens/chat_screen.dart';
 import 'screens/voice_screen.dart';
 import 'screens/history_screen.dart';
+import 'services/notification_access_service.dart';
 
 const _bg = Color(0xFF080D1B);
 const _panel = Color(0xFF17243B);
@@ -673,9 +674,102 @@ class _SettingsScreenState extends State<SettingsScreen> {
     const _PreferenceTile(icon: Icons.palette_outlined, title: 'Theme', value: 'Midnight glass • Cyan / Blue / Purple'),
     const SizedBox(height: 9),
     const _PreferenceTile(icon: Icons.hearing_rounded, title: 'Hey Avantika', value: 'Wake-word support — next update'),
+    const SizedBox(height: 9),
+    const Text('Notification AI', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+    const SizedBox(height: 8),
+    const NotificationAccessCard(),
     const SizedBox(height: 18),
     const Center(child: Text('AVANTIKA AI  •  PERSONAL ASSISTANT', style: TextStyle(color: Colors.white30, fontSize: 9, letterSpacing: 1.5))),
   ]);
+}
+
+
+class NotificationAccessCard extends StatefulWidget {
+  const NotificationAccessCard({super.key});
+  @override
+  State<NotificationAccessCard> createState() => _NotificationAccessCardState();
+}
+
+class _NotificationAccessCardState extends State<NotificationAccessCard> {
+  bool _enabled = false;
+  bool _loading = true;
+  List<Map<String, dynamic>> _items = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _refresh();
+  }
+
+  Future<void> _refresh() async {
+    setState(() => _loading = true);
+    try {
+      final enabled = await NotificationAccessService.hasAccess();
+      final items = await NotificationAccessService.recent();
+      if (mounted) setState(() { _enabled = enabled; _items = items; });
+    } catch (_) {
+      if (mounted) setState(() => _enabled = false);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => _GlassCard(child: Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Row(children: [
+        const Icon(Icons.notifications_active_rounded, color: _cyan, size: 22),
+        const SizedBox(width: 10),
+        const Expanded(child: Text('Notification access', style: TextStyle(fontWeight: FontWeight.w800))),
+        Icon(_enabled ? Icons.check_circle_rounded : Icons.lock_outline_rounded,
+          color: _enabled ? const Color(0xFF52E6A5) : Colors.white54, size: 19),
+      ]),
+      const SizedBox(height: 7),
+      Text(_enabled
+        ? 'Enabled • Avantika can show recent notification previews.'
+        : 'Off • Allow access only if you want Avantika to read notification previews.',
+        style: const TextStyle(color: Colors.white60, fontSize: 11, height: 1.4)),
+      const SizedBox(height: 10),
+      Wrap(spacing: 8, children: [
+        OutlinedButton.icon(
+          onPressed: () async { await NotificationAccessService.openAccessSettings(); },
+          icon: const Icon(Icons.settings_rounded, size: 16),
+          label: Text(_enabled ? 'Access settings' : 'Allow access'),
+          style: OutlinedButton.styleFrom(foregroundColor: _cyan),
+        ),
+        TextButton.icon(
+          onPressed: _loading ? null : _refresh,
+          icon: const Icon(Icons.refresh_rounded, size: 16),
+          label: const Text('Refresh'),
+        ),
+        if (_items.isNotEmpty)
+          TextButton(
+            onPressed: () async {
+              await NotificationAccessService.clear();
+              await _refresh();
+            },
+            child: const Text('Clear previews'),
+          ),
+      ]),
+      if (_loading) const LinearProgressIndicator(minHeight: 2),
+      if (!_loading && _items.isEmpty)
+        const Text('No notification previews saved yet.', style: TextStyle(color: Colors.white38, fontSize: 11)),
+      for (final item in _items.take(5)) ...[
+        const Divider(color: Colors.white12, height: 14),
+        Text((item['title'] ?? item['app'] ?? 'Notification').toString(),
+          maxLines: 1, overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+        if ((item['text'] ?? '').toString().isNotEmpty)
+          Text(item['text'].toString(), maxLines: 2, overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: Colors.white60, fontSize: 11)),
+        Text((item['app'] ?? '').toString(), style: const TextStyle(color: _cyan, fontSize: 9)),
+      ],
+      const SizedBox(height: 7),
+      const Text('Privacy: previews stay on this phone. Avantika does not send them to the AI service or auto-reply. You can revoke access in Android Settings.',
+        style: TextStyle(color: Colors.white38, fontSize: 10, height: 1.4)),
+    ],
+  ));
 }
 
 class _ModeTile extends StatelessWidget {
