@@ -65,7 +65,7 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
-    final pages = [const HomeScreen(), const ChatScreen(), const HistoryScreen(), const SettingsScreen()];
+    final pages = [HomeScreen(onChatTap: () => setState(() => _page = 1)), const ChatScreen(), const HistoryScreen(), const SettingsScreen()];
     return Scaffold(
       appBar: AppBar(
         backgroundColor: _bg,
@@ -134,7 +134,8 @@ class _NavItem extends StatelessWidget {
 }
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, required this.onChatTap});
+  final VoidCallback onChatTap;
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(22, 16, 22, 26), children: [
     const Text('YOUR AI COMPANION', style: TextStyle(color: _cyan, letterSpacing: 2.2, fontSize: 10, fontWeight: FontWeight.w800)),
@@ -152,7 +153,7 @@ class HomeScreen extends StatelessWidget {
     const Text('Quick access', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
     const SizedBox(height: 12),
     Row(children: [
-      Expanded(child: _QuickTile(icon: Icons.chat_bubble_outline_rounded, title: 'Start chat', subtitle: 'Ask anything', color: _cyan, onTap: () => Navigator.of(context).maybePop())),
+      Expanded(child: _QuickTile(icon: Icons.chat_bubble_outline_rounded, title: 'Start chat', subtitle: 'Ask anything', color: _cyan, onTap: onChatTap)),
       const SizedBox(width: 10),
       const Expanded(child: _QuickTile(icon: Icons.auto_awesome_rounded, title: 'Smart help', subtitle: 'Ideas & answers', color: _purple)),
     ]),
