@@ -74,3 +74,7 @@ Open Chat and tap the translate icon in the header. Choose a source language (or
 - GitHub Actions build #97 completed successfully on 2026-12-11.
 - Commit: `603cc5104b8a6842628fa427500e213e7309cf14` (AI-assisted WhatsApp reply drafts).
 - The latest translator change triggers a new APK build automatically when pushed to `main`.
+
+
+## Vision AI (photo understanding MVP)
+Open Chat and tap the eye icon in the header. Choose Take a photo or Choose from gallery, enter a question, and tap Analyze with Avantika. The image is sent to Firebase AI Logic/Gemini only after you tap Analyze. The app resizes/compresses selected photos and rejects files larger than 15 MB. Results can be selected and copied. This MVP analyzes one still image; it is not continuous camera streaming or video understanding. Firebase setup and internet access are required. AI image analysis can be wrong; do not use it for identity, medical, safety or other high-stakes decisions. Test camera/gallery permissions on the target Android phone.
