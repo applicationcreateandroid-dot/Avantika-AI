@@ -24,6 +24,20 @@ jobs:
       - name: Generate Android project files
         run: flutter create --platforms=android --project-name avantika_ai .
 
+      - name: Set Android minimum SDK for WebView
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          candidates = [Path("android/app/build.gradle.kts"), Path("android/app/build.gradle")]
+          for path in candidates:
+              if not path.exists():
+                  continue
+              source = path.read_text()
+              source = source.replace("minSdk = flutter.minSdkVersion", "minSdk = 24")
+              source = source.replace("minSdkVersion flutter.minSdkVersion", "minSdkVersion 24")
+              path.write_text(source)
+          PY
+
       - name: Add microphone and speech recognition permissions
         run: |
           python3 - <<'PY'
