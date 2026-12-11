@@ -367,7 +367,7 @@ jobs:
           kotlin.mkdir(parents=True, exist_ok=True)
           (kotlin / "ReminderReceiver.kt").write_text(dedent('''\
           package com.example.avantika_ai
-          import android.app.BroadcastReceiver
+          import android.content.BroadcastReceiver
           import android.app.NotificationChannel
           import android.app.NotificationManager
           import android.app.PendingIntent
@@ -443,7 +443,7 @@ jobs:
           ''')
           source = source.replace(anchor, channel + "\n" + anchor)
           if "import android.os.Build" not in source:
-              source = source.replace("import android.Manifest", "import android.Manifest\\nimport android.os.Build")
+              source = source.replace("import android.Manifest", "import android.Manifest\\nimport android.app.PendingIntent\\nimport android.os.Build")
           main.write_text(source)
           manifest = base / "AndroidManifest.xml"
           ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
