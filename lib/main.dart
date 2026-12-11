@@ -169,16 +169,92 @@ class HomeScreen extends StatelessWidget {
   ]);
 }
 
-class _AssistantOrb extends StatelessWidget {
+class _AssistantOrb extends StatefulWidget {
   const _AssistantOrb();
   @override
-  Widget build(BuildContext context) => SizedBox(width: 218, height: 218, child: Stack(alignment: Alignment.center, children: [
-    Container(width: 208, height: 208, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: _cyan.withOpacity(.12), width: 1), boxShadow: [BoxShadow(color: _blue.withOpacity(.13), blurRadius: 35, spreadRadius: 9)])),
-    Container(width: 174, height: 174, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: _purple.withOpacity(.25), width: 1.2), gradient: RadialGradient(colors: [_purple.withOpacity(.16), _blue.withOpacity(.07), Colors.transparent]))),
-    Container(width: 132, height: 132, decoration: BoxDecoration(shape: BoxShape.circle, gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [_cyan, _blue, _purple]), boxShadow: [BoxShadow(color: _cyan.withOpacity(.3), blurRadius: 32, spreadRadius: 2)]), child: const Icon(Icons.auto_awesome_rounded, color: _bg, size: 54)),
-    const Positioned(top: 31, right: 37, child: _OrbDot()),
-    const Positioned(bottom: 37, left: 30, child: _OrbDot()),
-  ]));
+  State<_AssistantOrb> createState() => _AssistantOrbState();
+}
+
+class _AssistantOrbState extends State<_AssistantOrb>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _spin = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 12),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _spin.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 218,
+    height: 218,
+    child: AnimatedBuilder(
+      animation: _spin,
+      builder: (context, child) {
+        final angle = _spin.value * 2 * 3.141592653589793;
+        final pulse = 1 + 0.035 * (0.5 + 0.5 * 
+            (1 - ((_spin.value * 2) % 2 - 1).abs()));
+        return Stack(alignment: Alignment.center, children: [
+          Transform.rotate(
+            angle: angle,
+            child: Container(
+              width: 208,
+              height: 208,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: _cyan.withOpacity(.35), width: 1.5),
+                boxShadow: [BoxShadow(color: _blue.withOpacity(.18), blurRadius: 38, spreadRadius: 9)],
+              ),
+              child: Stack(children: [
+                const Positioned(top: 14, left: 98, child: _OrbDot()),
+                const Positioned(bottom: 14, right: 98, child: _OrbDot()),
+              ]),
+            ),
+          ),
+          Transform.rotate(
+            angle: -angle * 1.35,
+            child: Container(
+              width: 174,
+              height: 174,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: _purple.withOpacity(.45), width: 1.5),
+                gradient: RadialGradient(colors: [_purple.withOpacity(.2), _blue.withOpacity(.08), Colors.transparent]),
+              ),
+              child: const Align(alignment: Alignment.topCenter, child: _OrbDot()),
+            ),
+          ),
+          Transform.scale(
+            scale: pulse,
+            child: Container(
+              width: 132,
+              height: 132,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [_cyan, _blue, _purple],
+                ),
+                boxShadow: [
+                  BoxShadow(color: _cyan.withOpacity(.38), blurRadius: 36, spreadRadius: 3),
+                  BoxShadow(color: _purple.withOpacity(.22), blurRadius: 48, spreadRadius: 5),
+                ],
+              ),
+              child: Transform.rotate(
+                angle: angle,
+                child: const Icon(Icons.auto_awesome_rounded, color: _bg, size: 54),
+              ),
+            ),
+          ),
+        ]);
+      },
+    ),
+  );
 }
 
 class _OrbDot extends StatelessWidget {
