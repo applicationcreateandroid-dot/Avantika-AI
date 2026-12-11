@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/chat_history_store.dart';
 import '../services/firebase_bootstrap.dart';
 import '../services/gemini_chat_service.dart';
+import '../services/user_memory_store.dart';
 
 const _cyan = Color(0xFF55D9F5);
 const _blue = Color(0xFF548CFF);
@@ -29,6 +30,23 @@ class _ChatScreenState extends State<ChatScreen> {
   Future<void> _send() async {
     final text = _input.text.trim();
     if (text.isEmpty || _sending) return;
+    final memoryReply = await UserMemoryStore.handleCommand(text);
+    if (memoryReply != null) {
+      setState(() {
+        _sending = true;
+        _messages.add(ChatMessage(text: text, role: 'user', createdAt: DateTime.now()));
+        _messages.add(ChatMessage(text: memoryReply, role: 'model', createdAt: DateTime.now()));
+        _input.clear();
+      });
+      try {
+        final saved = await _store.addMessage(sessionId: _sessionId, text: text, role: 'user');
+        _sessionId = saved.id;
+        await _store.addMessage(sessionId: _sessionId, text: memoryReply, role: 'model');
+      } finally {
+        if (mounted) setState(() => _sending = false);
+      }
+      return;
+    }
     if (!FirebaseBootstrap.isReady) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Firebase setup is required before AI chat can work.')));
       return;
