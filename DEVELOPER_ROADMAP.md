@@ -22,7 +22,7 @@ This roadmap tracks the 15 advanced modules approved for Avantika AI. The existi
 | 6 | Internet Research | Google Search grounded summaries with source links and required Search suggestions UI | MVP implemented; Firebase/model and device validation pending |
 | 7 | Smart Reminder | Local one-time and daily/weekly repeating alarms with notifications | One-time/daily/weekly alarms and reboot rescheduling implemented; device test pending |
 | 8 | Music Control | Search songs and open supported music apps; direct playback controls remain planned | Music Hub MVP implemented; direct media-session controls and device validation pending |
-| 9 | Document AI | Import, read, summarize and explain PDFs/documents | Planned |
+| 9 | Document AI | Import PDF/TXT/MD/CSV, extract text, summarize and answer document questions | MVP implemented; scanned PDF OCR, DOCX and device validation pending |
 | 10 | Smart Home | Optional integration with user-authorized smart-home services | Planned |
 | 11 | Coding Assistant | Explain, draft and review code | Planned |
 | 12 | Notification AI | Optional notification access, user-controlled reading and reply actions where supported | Notification preview/read-aloud and consent-based WhatsApp AI reply drafts implemented; device test pending |
