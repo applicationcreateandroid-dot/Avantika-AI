@@ -51,3 +51,7 @@ Wake listener build correction: Kotlin compile fixes applied; verify the newest 
 Wake launch handoff: when a wake phrase was detected and the user taps the persistent notification to launch Avantika from a cold start, the app checks the saved detection flag and opens Voice Studio. This is not yet a fully hands-free background conversation; warm-app notification handoff still needs device validation.
 
 Wake-to-live-listening handoff: after the user taps the wake listener notification and Avantika opens with a saved wake detection, Voice Studio switches to Live Conversation mode and attempts to start speech recognition automatically. This requires microphone permission and an available Android speech-recognition provider. It is an app-launch handoff, not continuous background conversation while the app remains closed; validate on a physical device.
+
+
+## Notification read-aloud
+In Settings > Notification AI, each saved notification preview has a Read aloud control that uses the Android text-to-speech engine. Tap it again while speaking to stop. Speech voice and language depend on the voices installed in Android. Notification text stays on-device in Avantika; read-aloud does not send it to Gemini. This is an optional convenience and should be used with care around private messages.
