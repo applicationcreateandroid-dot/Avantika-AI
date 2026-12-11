@@ -5,9 +5,12 @@ import 'screens/chat_screen.dart';
 import 'screens/voice_screen.dart';
 import 'screens/history_screen.dart';
 
-const _bg = Color(0xFF080D1B);
-const _cyan = Color(0xFF55D9F5);
-const _purple = Color(0xFF9B8CFF);
+const _bg = Color(0xFF070B18);
+const _panel = Color(0xFF121C31);
+const _cyan = Color(0xFF54E3F2);
+const _blue = Color(0xFF548CFF);
+const _purple = Color(0xFF9A78FF);
+const _pink = Color(0xFFE18CFF);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -39,43 +42,76 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
-  int _index = 0;
+  int _page = 0;
+  int get _navSelection => _page == 0 ? 0 : _page == 1 ? 1 : _page == 2 ? 3 : 4;
+
+  Future<void> _openVoice() async {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withOpacity(.72),
+      builder: (context) => Container(
+        height: MediaQuery.of(context).size.height * .78,
+        decoration: const BoxDecoration(
+          color: _bg,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+          border: Border(top: BorderSide(color: Colors.white24)),
+        ),
+        child: const SafeArea(child: VoiceScreen()),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    const pages = [HomeScreen(), ChatScreen(), VoiceScreen(), HistoryScreen(), SettingsScreen()];
-    const labels = ['Home', 'Chat', 'Mic', 'History', 'Settings'];
+    final pages = [const HomeScreen(), const ChatScreen(), const HistoryScreen(), const SettingsScreen()];
     return Scaffold(
       appBar: AppBar(
         backgroundColor: _bg,
+        surfaceTintColor: Colors.transparent,
         title: Row(children: [
-          Container(width: 34, height: 34, decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [_cyan, _purple])), child: const Icon(Icons.auto_awesome, color: _bg, size: 19)),
+          Container(width: 36, height: 36, decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [_cyan, _blue, _purple])), child: const Icon(Icons.auto_awesome, color: _bg, size: 20)),
           const SizedBox(width: 10),
-          const Text('Avantika', style: TextStyle(fontWeight: FontWeight.w800)),
+          const Text('Avantika', style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: .2)),
           const SizedBox(width: 5),
           const Text('AI', style: TextStyle(color: _cyan, fontWeight: FontWeight.w900)),
         ]),
-        actions: [Padding(padding: const EdgeInsets.only(right: 18), child: Center(child: Text(labels[_index], style: const TextStyle(color: Colors.white54, fontSize: 12))))],
+        actions: const [Padding(padding: EdgeInsets.only(right: 18), child: Center(child: Icon(Icons.circle, color: Color(0xFF52E6A5), size: 9)))],
       ),
-      body: SafeArea(child: IndexedStack(index: _index, children: pages)),
-      bottomNavigationBar: _BottomNav(selected: _index, onSelect: (v) => setState(() => _index = v)),
+      body: Stack(children: [
+        const Positioned(top: -110, right: -100, child: _GlowBlob(color: _purple, size: 260)),
+        const Positioned(bottom: -130, left: -110, child: _GlowBlob(color: _blue, size: 270)),
+        SafeArea(child: IndexedStack(index: _page, children: pages)),
+      ]),
+      bottomNavigationBar: _BottomNav(selected: _navSelection, onSelect: (v) {
+        if (v == 2) { _openVoice(); return; }
+        setState(() => _page = v == 0 ? 0 : v == 1 ? 1 : v == 3 ? 2 : 3);
+      }),
     );
   }
 }
 
+class _GlowBlob extends StatelessWidget {
+  const _GlowBlob({required this.color, required this.size});
+  final Color color; final double size;
+  @override
+  Widget build(BuildContext context) => IgnorePointer(child: Container(width: size, height: size, decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [BoxShadow(color: color.withOpacity(.15), blurRadius: 100, spreadRadius: 25)])));
+}
+
 class _BottomNav extends StatelessWidget {
   const _BottomNav({required this.selected, required this.onSelect});
-  final int selected;
-  final ValueChanged<int> onSelect;
+  final int selected; final ValueChanged<int> onSelect;
   @override
   Widget build(BuildContext context) => SafeArea(top: false, child: Padding(
     padding: const EdgeInsets.fromLTRB(12, 5, 12, 10),
-    child: ClipRRect(borderRadius: BorderRadius.circular(26), child: BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-      child: Container(height: 72, decoration: BoxDecoration(color: const Color(0xFF18233A).withOpacity(.86), borderRadius: BorderRadius.circular(26), border: Border.all(color: Colors.white12)),
+    child: ClipRRect(borderRadius: BorderRadius.circular(27), child: BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+      child: Container(height: 72, decoration: BoxDecoration(color: const Color(0xE6192942), borderRadius: BorderRadius.circular(27), border: Border.all(color: Colors.white.withOpacity(.13))),
         child: Row(children: [
           _NavItem(icon: Icons.home_rounded, label: 'Home', active: selected == 0, onTap: () => onSelect(0)),
           _NavItem(icon: Icons.chat_bubble_rounded, label: 'Chat', active: selected == 1, onTap: () => onSelect(1)),
-          Expanded(child: Center(child: Transform.translate(offset: const Offset(0, -7), child: GestureDetector(onTap: () => onSelect(2), child: Container(width: 58, height: 58, decoration: BoxDecoration(shape: BoxShape.circle, gradient: const LinearGradient(colors: [_cyan, _purple]), boxShadow: [BoxShadow(color: _cyan.withOpacity(.3), blurRadius: 18)], border: Border.all(color: Colors.white54)), child: const Icon(Icons.mic_rounded, color: _bg, size: 28)))))),
+          Expanded(child: Center(child: Transform.translate(offset: const Offset(0, -9), child: GestureDetector(onTap: () => onSelect(2), child: Container(width: 62, height: 62, decoration: BoxDecoration(shape: BoxShape.circle, gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [_cyan, _blue, _purple]), boxShadow: [BoxShadow(color: _cyan.withOpacity(.32), blurRadius: 22, spreadRadius: 1)], border: Border.all(color: Colors.white.withOpacity(.7), width: 1.4)), child: const Icon(Icons.mic_rounded, color: _bg, size: 29)))))),
           _NavItem(icon: Icons.history_rounded, label: 'History', active: selected == 3, onTap: () => onSelect(3)),
           _NavItem(icon: Icons.settings_rounded, label: 'Settings', active: selected == 4, onTap: () => onSelect(4)),
         ]),
@@ -100,72 +136,142 @@ class _NavItem extends StatelessWidget {
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
   @override
-  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(20), children: [
-    const SizedBox(height: 18),
-    const Text('Hello there 👋', style: TextStyle(color: Colors.white60)),
-    const SizedBox(height: 8),
-    const Text('How can I help\nyou today?', style: TextStyle(fontSize: 32, height: 1.15, fontWeight: FontWeight.w800)),
+  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(22, 16, 22, 26), children: [
+    const Text('YOUR AI COMPANION', style: TextStyle(color: _cyan, letterSpacing: 2.2, fontSize: 10, fontWeight: FontWeight.w800)),
+    const SizedBox(height: 10),
+    const Text('Hello, there ✨', style: TextStyle(color: Colors.white70, fontSize: 16)),
+    const SizedBox(height: 5),
+    const Text('What shall we\ndo today?', style: TextStyle(fontSize: 31, height: 1.13, fontWeight: FontWeight.w800, letterSpacing: -.6)),
+    const SizedBox(height: 14),
+    const Center(child: _AssistantOrb()),
+    const SizedBox(height: 2),
+    const Center(child: Text('AVANTIKA IS READY', style: TextStyle(color: _cyan, fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.w800))),
+    const SizedBox(height: 7),
+    const Center(child: Text('Tap the mic to start talking', style: TextStyle(color: Colors.white54, fontSize: 12))),
     const SizedBox(height: 24),
-    _GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [
-      Row(children: [Icon(Icons.auto_awesome, color: _cyan), SizedBox(width: 8), Text('AVANTIKA AI', style: TextStyle(color: _cyan, letterSpacing: 2, fontSize: 11, fontWeight: FontWeight.w800))]),
-      SizedBox(height: 16), Text('Your personal assistant', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700)),
-      SizedBox(height: 8), Text('Chat, speak and keep your conversations in one place.', style: TextStyle(color: Colors.white60, height: 1.5)),
-    ])),
-    const SizedBox(height: 22),
-    const Text('Your assistant features', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+    const Text('Quick access', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
     const SizedBox(height: 12),
-    const _Feature(icon: Icons.chat_bubble_outline, title: 'AI Chat', subtitle: 'Hindi and English text chat'),
-    const SizedBox(height: 10),
-    const _Feature(icon: Icons.mic_none_rounded, title: 'Voice assistant', subtitle: 'Speech input and spoken replies'),
-    const SizedBox(height: 10),
-    const _Feature(icon: Icons.history_rounded, title: 'Chat history', subtitle: 'Saved locally on this phone'),
+    Row(children: [
+      Expanded(child: _QuickTile(icon: Icons.chat_bubble_outline_rounded, title: 'Start chat', subtitle: 'Ask anything', color: _cyan, onTap: () => Navigator.of(context).maybePop())),
+      const SizedBox(width: 10),
+      const Expanded(child: _QuickTile(icon: Icons.auto_awesome_rounded, title: 'Smart help', subtitle: 'Ideas & answers', color: _purple)),
+    ]),
+    const SizedBox(height: 16),
+    const _GlassCard(child: Row(children: [
+      Icon(Icons.translate_rounded, color: _cyan, size: 23), SizedBox(width: 13),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('Hindi + English', style: TextStyle(fontWeight: FontWeight.w700)),
+        SizedBox(height: 3), Text('Talk or type in the language you prefer.', style: TextStyle(color: Colors.white60, fontSize: 12)),
+      ])),
+      Icon(Icons.check_circle_rounded, color: Color(0xFF52E6A5), size: 18),
+    ])),
   ]);
+}
 
+class _AssistantOrb extends StatelessWidget {
+  const _AssistantOrb();
+  @override
+  Widget build(BuildContext context) => SizedBox(width: 218, height: 218, child: Stack(alignment: Alignment.center, children: [
+    Container(width: 208, height: 208, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: _cyan.withOpacity(.12), width: 1), boxShadow: [BoxShadow(color: _blue.withOpacity(.13), blurRadius: 35, spreadRadius: 9)])),
+    Container(width: 174, height: 174, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: _purple.withOpacity(.25), width: 1.2), gradient: RadialGradient(colors: [_purple.withOpacity(.16), _blue.withOpacity(.07), Colors.transparent]))),
+    Container(width: 132, height: 132, decoration: BoxDecoration(shape: BoxShape.circle, gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [_cyan, _blue, _purple]), boxShadow: [BoxShadow(color: _cyan.withOpacity(.3), blurRadius: 32, spreadRadius: 2)]), child: const Icon(Icons.auto_awesome_rounded, color: _bg, size: 54)),
+    const Positioned(top: 31, right: 37, child: _OrbDot()),
+    const Positioned(bottom: 37, left: 30, child: _OrbDot()),
+  ]));
+}
+
+class _OrbDot extends StatelessWidget {
+  const _OrbDot();
+  @override
+  Widget build(BuildContext context) => Container(width: 8, height: 8, decoration: BoxDecoration(shape: BoxShape.circle, color: _cyan, boxShadow: [BoxShadow(color: _cyan.withOpacity(.8), blurRadius: 12)]));
 }
 
 class _GlassCard extends StatelessWidget {
   const _GlassCard({required this.child});
   final Widget child;
   @override
-  Widget build(BuildContext context) => ClipRRect(borderRadius: BorderRadius.circular(22), child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16), child: Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(color: Colors.white.withOpacity(.055), borderRadius: BorderRadius.circular(22), border: Border.all(color: Colors.white.withOpacity(.12))), child: child)));
+  Widget build(BuildContext context) => ClipRRect(borderRadius: BorderRadius.circular(22), child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16), child: Container(padding: const EdgeInsets.all(17), decoration: BoxDecoration(color: Colors.white.withOpacity(.055), borderRadius: BorderRadius.circular(22), border: Border.all(color: Colors.white.withOpacity(.12))), child: child)));
 }
 
-class _Feature extends StatelessWidget {
-  const _Feature({required this.icon, required this.title, required this.subtitle});
-  final IconData icon; final String title; final String subtitle;
+class _QuickTile extends StatelessWidget {
+  const _QuickTile({required this.icon, required this.title, required this.subtitle, required this.color, this.onTap});
+  final IconData icon; final String title, subtitle; final Color color; final VoidCallback? onTap;
   @override
-  Widget build(BuildContext context) => _GlassCard(child: Row(children: [
-    Icon(icon, color: _cyan, size: 25), const SizedBox(width: 14),
-    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-      const SizedBox(height: 4), Text(subtitle, style: const TextStyle(color: Colors.white54, fontSize: 12)),
-    ])),
-  ]));
+  Widget build(BuildContext context) => InkWell(onTap: onTap, borderRadius: BorderRadius.circular(20), child: _GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    Icon(icon, color: color, size: 25), const SizedBox(height: 13),
+    Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+    const SizedBox(height: 4), Text(subtitle, style: const TextStyle(color: Colors.white54, fontSize: 11)),
+  ])));
 }
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
   @override
-  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(20), children: const [
-    Text('Settings', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
-    SizedBox(height: 8), Text('Personalise your Avantika AI experience.', style: TextStyle(color: Colors.white54)),
-    SizedBox(height: 22),
-    _SettingRow(icon: Icons.language_rounded, title: 'Language', value: 'Hindi / English'),
-    SizedBox(height: 10), _SettingRow(icon: Icons.record_voice_over_rounded, title: 'Voice', value: 'Android installed voices'),
-    SizedBox(height: 10), _SettingRow(icon: Icons.palette_outlined, title: 'Appearance', value: 'Dark glassmorphism'),
-    SizedBox(height: 10), _SettingRow(icon: Icons.info_outline_rounded, title: 'About', value: 'Avantika AI'),
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  int _mode = 0;
+  static const _modes = [
+    ('Assistant', 'Everyday help and general questions', Icons.auto_awesome_rounded),
+    ('Study', 'Learn topics with simple explanations', Icons.school_rounded),
+    ('Work', 'Writing, planning and productivity', Icons.work_outline_rounded),
+    ('Creative', 'Ideas, stories and brainstorming', Icons.lightbulb_outline_rounded),
+    ('Focus', 'Short, clear and distraction-free replies', Icons.center_focus_strong_rounded),
+  ];
+  @override
+  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(20, 18, 20, 28), children: [
+    const Text('Personalise', style: TextStyle(color: _cyan, fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.w800)),
+    const SizedBox(height: 8),
+    const Text('Settings', style: TextStyle(fontSize: 29, fontWeight: FontWeight.w800)),
+    const SizedBox(height: 5),
+    const Text('Make Avantika feel like your own.', style: TextStyle(color: Colors.white54)),
+    const SizedBox(height: 23),
+    const Text('Choose assistant mode', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+    const SizedBox(height: 11),
+    for (int i = 0; i < _modes.length; i++) ...[
+      _ModeTile(icon: _modes[i].$3, title: _modes[i].$1, subtitle: _modes[i].$2, selected: _mode == i, onTap: () => setState(() => _mode = i)),
+      const SizedBox(height: 9),
+    ],
+    const SizedBox(height: 12),
+    const Text('Preferences', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+    const SizedBox(height: 10),
+    const _PreferenceTile(icon: Icons.language_rounded, title: 'Language', value: 'Hindi / English'),
+    const SizedBox(height: 9),
+    const _PreferenceTile(icon: Icons.record_voice_over_rounded, title: 'Voice', value: 'Installed Android voices'),
+    const SizedBox(height: 9),
+    const _PreferenceTile(icon: Icons.palette_outlined, title: 'Theme', value: 'Midnight glass • Cyan / Blue / Purple'),
+    const SizedBox(height: 9),
+    const _PreferenceTile(icon: Icons.hearing_rounded, title: 'Hey Avantika', value: 'Wake-word support — next update'),
+    const SizedBox(height: 18),
+    const Center(child: Text('AVANTIKA AI  •  PERSONAL ASSISTANT', style: TextStyle(color: Colors.white30, fontSize: 9, letterSpacing: 1.5))),
   ]);
 }
 
-class _SettingRow extends StatelessWidget {
-  const _SettingRow({required this.icon, required this.title, required this.value});
-  final IconData icon; final String title; final String value;
+class _ModeTile extends StatelessWidget {
+  const _ModeTile({required this.icon, required this.title, required this.subtitle, required this.selected, required this.onTap});
+  final IconData icon; final String title, subtitle; final bool selected; final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => InkWell(onTap: onTap, borderRadius: BorderRadius.circular(19), child: AnimatedContainer(duration: const Duration(milliseconds: 180), padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: selected ? _blue.withOpacity(.16) : _panel.withOpacity(.78), borderRadius: BorderRadius.circular(19), border: Border.all(color: selected ? _cyan.withOpacity(.65) : Colors.white.withOpacity(.09))), child: Row(children: [
+    Container(width: 42, height: 42, decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [selected ? _cyan : _blue.withOpacity(.7), _purple.withOpacity(.8)])), child: Icon(icon, color: _bg, size: 21)),
+    const SizedBox(width: 13),
+    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+      const SizedBox(height: 3), Text(subtitle, style: const TextStyle(color: Colors.white60, fontSize: 11)),
+    ])),
+    Icon(selected ? Icons.check_circle_rounded : Icons.circle_outlined, color: selected ? _cyan : Colors.white30, size: 20),
+  ])));
+}
+
+class _PreferenceTile extends StatelessWidget {
+  const _PreferenceTile({required this.icon, required this.title, required this.value});
+  final IconData icon; final String title, value;
   @override
   Widget build(BuildContext context) => _GlassCard(child: Row(children: [
-    Icon(icon, color: _cyan), const SizedBox(width: 14),
+    Icon(icon, color: _cyan, size: 21), const SizedBox(width: 13),
     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-      const SizedBox(height: 3), Text(value, style: const TextStyle(color: Colors.white54, fontSize: 12)),
+      const SizedBox(height: 3), Text(value, style: const TextStyle(color: Colors.white54, fontSize: 11)),
     ])),
     const Icon(Icons.chevron_right_rounded, color: Colors.white38),
   ]));
