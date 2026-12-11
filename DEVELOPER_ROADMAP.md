@@ -17,7 +17,7 @@ This roadmap tracks the 15 advanced modules approved for Avantika AI. The existi
 | 1 | Smart Voice Engine | Hindi, English, Hinglish voice interaction; speech/TTS controls | Core modes implemented; physical-device validation pending |
 | 2 | AI Memory | User-approved preferences and useful conversation context, with clear controls | Local memory implemented (up to 30 notes); device validation pending |
 | 3 | Phone Automation | Launch apps and supported Android intents; confirm sensitive actions | Basic app launch, WhatsApp draft and dialer intents implemented; user confirmation required |
-| 4 | Vision AI | Camera/image understanding with explicit camera permission | Planned |
+| 4 | Vision AI | Camera/gallery image understanding with explicit user selection | Photo analysis MVP implemented with Gemini; real-device validation pending |
 | 5 | Live Translator | Speech/text translation between supported languages | AI text translator MVP implemented in Chat; voice/conversation translation planned |
 | 6 | Internet Research | Web search and sourced summaries | Planned |
 | 7 | Smart Reminder | Local one-time and daily/weekly repeating alarms with notifications | One-time/daily/weekly alarms and reboot rescheduling implemented; device test pending |
