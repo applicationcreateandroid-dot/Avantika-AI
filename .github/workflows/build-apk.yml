@@ -443,7 +443,10 @@ jobs:
           ''')
           source = source.replace(anchor, channel + "\n" + anchor)
           if "import android.os.Build" not in source:
-              source = source.replace("import android.Manifest", "import android.Manifest\\nimport android.app.PendingIntent\\nimport android.os.Build")
+              lines = source.splitlines()
+              import_index = lines.index("import android.Manifest")
+              lines[import_index:import_index + 1] = ["import android.Manifest", "import android.app.PendingIntent", "import android.os.Build"]
+              source = "\n".join(lines) + "\n"
           main.write_text(source)
           manifest = base / "AndroidManifest.xml"
           ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
