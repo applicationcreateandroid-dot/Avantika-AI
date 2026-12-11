@@ -14,30 +14,30 @@ This roadmap tracks the 15 advanced modules approved for Avantika AI. The existi
 
 | # | Module | Scope | Status |
 |---|---|---|---|
-| 1 | Smart Voice Engine | Hindi, English, Hinglish voice interaction; speech/TTS controls | In progress |
-| 2 | AI Memory | User-approved preferences and useful conversation context, with clear controls | Planned |
-| 3 | Phone Automation | Launch apps and supported Android intents; confirm sensitive actions | Planned |
+| 1 | Smart Voice Engine | Hindi, English, Hinglish voice interaction; speech/TTS controls | Core modes implemented; physical-device validation pending |
+| 2 | AI Memory | User-approved preferences and useful conversation context, with clear controls | Local memory implemented (up to 30 notes); device validation pending |
+| 3 | Phone Automation | Launch apps and supported Android intents; confirm sensitive actions | Basic app launch, WhatsApp draft and dialer intents implemented; user confirmation required |
 | 4 | Vision AI | Camera/image understanding with explicit camera permission | Planned |
-| 5 | Live Translator | Speech/text translation between supported languages | Planned |
+| 5 | Live Translator | Speech/text translation between supported languages | AI text translator MVP implemented in Chat; voice/conversation translation planned |
 | 6 | Internet Research | Web search and sourced summaries | Planned |
-| 7 | Smart Reminder | Local one-time and daily/weekly repeating alarms with notifications | UI + voice one-time reminders implemented; device test pending |
+| 7 | Smart Reminder | Local one-time and daily/weekly repeating alarms with notifications | One-time/daily/weekly alarms and reboot rescheduling implemented; device test pending |
 | 8 | Music Control | Media playback controls and supported app intents | Planned |
 | 9 | Document AI | Import, read, summarize and explain PDFs/documents | Planned |
 | 10 | Smart Home | Optional integration with user-authorized smart-home services | Planned |
 | 11 | Coding Assistant | Explain, draft and review code | Planned |
-| 12 | Notification AI | Optional notification access, user-controlled reading and reply actions where supported | Planned |
+| 12 | Notification AI | Optional notification access, user-controlled reading and reply actions where supported | Notification preview/read-aloud and consent-based WhatsApp AI reply drafts implemented; device test pending |
 | 13 | Security Center | Permission status, privacy explanations and safe settings shortcuts | Planned |
 | 14 | Multi-Agent AI | Task-specific internal agents coordinated by one assistant | Planned |
 | 15 | Dynamic Orb System | 15 selectable Orb themes with polished animations | Planned |
 
 ## Delivery order
 
-1. Audit and stabilize the existing app, voice flow, and APK build.
-2. Smart Voice Engine improvements and permission-aware voice states.
-3. Phone Automation using Android intents (app launch, dialer, maps, supported actions).
-4. Notification AI and messaging integrations, only through supported Android APIs and explicit user-granted access.
-5. Wake phrase/background voice research and a native Android foreground-service implementation, with persistent notification, battery restrictions and clear opt-in.
-6. Deliver remaining modules in the order above, with a build/test checkpoint after each meaningful change.
+1. Keep auditing the existing app and verify every APK build.
+2. Finish physical-device validation of Smart Voice, Phone Automation, Smart Reminder, Notification AI and the wake-phrase handoff.
+3. Expand Live Translator from text translation to optional voice/conversation translation.
+4. Continue remaining modules: Vision AI, Internet Research, Music Control, Document AI, Smart Home, Coding Assistant, Security Center and Multi-Agent AI.
+5. Add Facebook Messenger reply-draft support only where Android notification actions expose a supported reply path; never promise unrestricted messaging.
+6. Build and test after each meaningful change.
 
 ## Android and privacy constraints
 
