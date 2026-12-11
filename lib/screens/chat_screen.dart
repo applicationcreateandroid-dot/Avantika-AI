@@ -1,10 +1,13 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../services/chat_history_store.dart';
 import '../services/firebase_bootstrap.dart';
 import '../services/gemini_chat_service.dart';
 
 const _cyan = Color(0xFF55D9F5);
-const _glass = Color(0xFF18233A);
+const _blue = Color(0xFF548CFF);
+const _purple = Color(0xFF9A78FF);
+const _glass = Color(0xCC18233A);
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key});
@@ -40,37 +43,108 @@ class _ChatScreenState extends State<ChatScreen> {
       await _store.addMessage(sessionId: _sessionId, text: answer, role: 'model');
       if (mounted) setState(() => _messages.add(ChatMessage(text: answer, role: 'model', createdAt: DateTime.now())));
     } catch (error) {
-      if (mounted) {
-        setState(() => _messages.add(ChatMessage(text: 'I could not connect right now. Please check Firebase setup, internet and model availability. Details: $error', role: 'model', createdAt: DateTime.now())));
-      }
+      if (mounted) setState(() => _messages.add(ChatMessage(text: 'I could not connect right now. Please check Firebase setup, internet and model availability. Details: $error', role: 'model', createdAt: DateTime.now())));
     } finally { if (mounted) setState(() => _sending = false); }
   }
 
+  Widget _glass({required Widget child, EdgeInsets padding = const EdgeInsets.all(14), double radius = 22}) =>
+    ClipRRect(borderRadius: BorderRadius.circular(radius), child: BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+      child: Container(padding: padding, decoration: BoxDecoration(
+        color: _glass, borderRadius: BorderRadius.circular(radius),
+        border: Border.all(color: Colors.white.withOpacity(.12)),
+      ), child: child),
+    ));
+
   @override
   Widget build(BuildContext context) => Column(children: [
+    Padding(padding: const EdgeInsets.fromLTRB(18, 10, 18, 12), child: _glass(
+      radius: 20,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      child: Row(children: [
+        Container(width: 42, height: 42, decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: LinearGradient(colors: [_cyan, _blue, _purple]),
+        ), child: const Icon(Icons.auto_awesome_rounded, color: Color(0xFF07101F))),
+        const SizedBox(width: 12),
+        const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Avantika AI', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+          SizedBox(height: 3),
+          Row(children: [Icon(Icons.circle, color: Color(0xFF52E6A5), size: 7), SizedBox(width: 6), Text('Your AI companion', style: TextStyle(color: Colors.white60, fontSize: 11))]),
+        ])),
+        const Icon(Icons.more_horiz_rounded, color: Colors.white60),
+      ]),
+    )),
     Expanded(child: _messages.isEmpty
-      ? const Center(child: Padding(padding: EdgeInsets.all(28), child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.auto_awesome, color: _cyan, size: 48), SizedBox(height: 14),
-          Text('Chat with Avantika', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-          SizedBox(height: 8), Text('Send a message in Hindi or English to begin.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white60)),
+      ? Center(child: Padding(padding: const EdgeInsets.all(28), child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Container(width: 78, height: 78, decoration: BoxDecoration(shape: BoxShape.circle,
+            gradient: const LinearGradient(colors: [_cyan, _blue, _purple]),
+            boxShadow: [BoxShadow(color: _cyan.withOpacity(.25), blurRadius: 30, spreadRadius: 2)]),
+            child: const Icon(Icons.auto_awesome_rounded, color: Color(0xFF07101F), size: 38)),
+          const SizedBox(height: 18),
+          const Text('What’s on your mind?', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 8),
+          const Text('Ask me anything in Hindi or English. I’m here to help.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white60, height: 1.45)),
+          const SizedBox(height: 20),
+          Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
+            _suggestion('Explain a topic'), _suggestion('Help me plan'), _suggestion('Give me an idea'),
+          ]),
         ])))
-      : ListView.builder(padding: const EdgeInsets.all(16), itemCount: _messages.length, itemBuilder: (context, i) {
+      : ListView.builder(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), itemCount: _messages.length, itemBuilder: (context, i) {
           final m = _messages[i]; final mine = m.role == 'user';
-          return Align(alignment: mine ? Alignment.centerRight : Alignment.centerLeft, child: Container(
-            constraints: const BoxConstraints(maxWidth: 310), margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: mine ? const Color(0xFF24415A) : _glass, borderRadius: BorderRadius.circular(18), border: Border.all(color: Colors.white12)),
-            child: Text(m.text, style: const TextStyle(height: 1.45)),
+          return Padding(padding: const EdgeInsets.only(bottom: 14), child: Row(
+            mainAxisAlignment: mine ? MainAxisAlignment.end : MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              if (!mine) ...[
+                Container(width: 30, height: 30, margin: const EdgeInsets.only(right: 8),
+                  decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [_cyan, _purple])),
+                  child: const Icon(Icons.auto_awesome_rounded, size: 16, color: Color(0xFF07101F))),
+              ],
+              Flexible(child: Container(
+                constraints: const BoxConstraints(maxWidth: 310),
+                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+                decoration: BoxDecoration(
+                  gradient: mine ? LinearGradient(colors: [_blue.withOpacity(.9), const Color(0xFF315B9A).withOpacity(.9)]) : null,
+                  color: mine ? null : _glass,
+                  borderRadius: BorderRadius.only(
+                    topLeft: const Radius.circular(19), topRight: const Radius.circular(19),
+                    bottomLeft: Radius.circular(mine ? 19 : 5), bottomRight: Radius.circular(mine ? 5 : 19),
+                  ),
+                  border: Border.all(color: mine ? _cyan.withOpacity(.25) : Colors.white.withOpacity(.12)),
+                  boxShadow: mine ? [BoxShadow(color: _blue.withOpacity(.12), blurRadius: 16)] : null,
+                ),
+                child: Text(m.text, style: const TextStyle(height: 1.45, fontSize: 14)),
+              )),
+              if (mine) const SizedBox(width: 5),
+            ],
           ));
         })),
-    if (_sending) const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('Avantika is thinking…', style: TextStyle(color: _cyan, fontSize: 12))),
-    Padding(padding: const EdgeInsets.fromLTRB(14, 8, 14, 14), child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      decoration: BoxDecoration(color: _glass, borderRadius: BorderRadius.circular(22), border: Border.all(color: Colors.white12)),
+    if (_sending) Padding(padding: const EdgeInsets.fromLTRB(18, 0, 18, 8), child: Row(children: [
+      const SizedBox(width: 8, height: 8, child: CircularProgressIndicator(strokeWidth: 1.5, color: _cyan)),
+      const SizedBox(width: 9), const Text('Avantika is thinking…', style: TextStyle(color: _cyan, fontSize: 12)),
+    ])),
+    Padding(padding: const EdgeInsets.fromLTRB(14, 8, 14, 14), child: _glass(
+      radius: 25, padding: const EdgeInsets.fromLTRB(14, 5, 6, 5),
       child: Row(children: [
-        Expanded(child: TextField(controller: _input, minLines: 1, maxLines: 4, decoration: const InputDecoration(hintText: 'Message Avantika…', border: InputBorder.none))),
-        IconButton(onPressed: _sending ? null : _send, icon: const Icon(Icons.send_rounded, color: _cyan)),
+        const Icon(Icons.add_circle_outline_rounded, color: Colors.white54, size: 22),
+        const SizedBox(width: 10),
+        Expanded(child: TextField(controller: _input, minLines: 1, maxLines: 4,
+          textInputAction: TextInputAction.send, onSubmitted: (_) => _send(),
+          decoration: const InputDecoration(hintText: 'Message Avantika…', border: InputBorder.none, isDense: true))),
+        const SizedBox(width: 6),
+        Container(width: 42, height: 42, decoration: const BoxDecoration(
+          shape: BoxShape.circle, gradient: LinearGradient(colors: [_cyan, _blue]),
+        ), child: IconButton(onPressed: _sending ? null : _send, icon: const Icon(Icons.arrow_upward_rounded, color: Color(0xFF07101F), size: 22))),
       ]),
     )),
   ]);
+
+  Widget _suggestion(String label) => InkWell(
+    onTap: () { _input.text = label; _send(); },
+    borderRadius: BorderRadius.circular(18),
+    child: Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      decoration: BoxDecoration(color: Colors.white.withOpacity(.055), borderRadius: BorderRadius.circular(18), border: Border.all(color: Colors.white12)),
+      child: Text(label, style: const TextStyle(color: _cyan, fontSize: 11, fontWeight: FontWeight.w600))),
+  );
 }
