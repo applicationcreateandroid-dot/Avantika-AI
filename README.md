@@ -100,3 +100,7 @@ Open Chat and tap the `</>` code icon. Choose Generate code, Explain code, Debug
 
 ## Security Center (MVP)
 Open Chat and tap the shield icon. Security Center checks whether Notification Access is enabled and whether the wake listener is running (when the Android bridge is available). It provides a shortcut to Notification Access settings, can stop the wake listener, explains where to review microphone, camera/photo, notification and alarm permissions in Android Settings, and lets you clear Avantika's locally saved AI memory after confirmation. It does not claim to inspect every Android permission automatically. Clearing AI memory does not delete chat history, reminders or imported files. Device-specific permission behavior needs physical-phone validation.
+
+
+## Multi-Agent AI (role-based MVP)
+Open Chat and tap the hub icon. Enter a task and tap **Run Agents**. Avantika runs four sequential Gemini passes: Planner, Analyst, Reviewer and Final Synthesizer, then shows each stage and the final answer. This is role-based orchestration using the same configured Gemini model, not four independent AI models. The task and intermediate outputs are sent to Firebase AI Logic/Gemini after you tap Run Agents. It does not execute external actions or tools. Four model requests may take longer and use more quota than a normal chat reply. Firebase setup and internet access are required; review important results before acting on them.
