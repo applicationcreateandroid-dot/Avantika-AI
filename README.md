@@ -33,6 +33,9 @@ Without Firebase configuration, the app UI and local history can still be built,
 ## Voice limitations
 Voice input works only while the app is open and after microphone permission is granted. The Android device's speech recognition service and installed TTS languages determine available voices. Background `Hey Avantika` wake-word listening is not included; it requires a separate native Android foreground service, persistent notification, permissions, and battery-policy handling.
 
+## Notification AI (opt-in)
+The Android build registers a native notification listener. Open Settings > Notification AI > Allow access and enable Avantika in Android's Notification access screen. Return to the app and tap Refresh to see recent notification previews. The app keeps up to 40 previews locally on the device; the Flutter app does not send them to Gemini or automatically reply. Notification previews can contain private information, so grant access only if you want this feature and revoke it from Android Settings at any time. This feature has not been verified on every Android device/OEM.
+
 ## Security
 Never commit API keys, debug tokens, signing keys, or private credentials. The imported Firebase configuration file was not uploaded.
 
