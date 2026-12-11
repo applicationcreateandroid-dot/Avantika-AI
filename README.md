@@ -34,7 +34,7 @@ Without Firebase configuration, the app UI and local history can still be built,
 Voice input works only while the app is open and after microphone permission is granted. The Android device's speech recognition service and installed TTS languages determine available voices. Background `Hey Avantika` wake-word listening is not included; it requires a separate native Android foreground service, persistent notification, permissions, and battery-policy handling.
 
 ## Notification AI (opt-in)
-The Android build registers a native notification listener. Open Settings > Notification AI > Allow access and enable Avantika in Android's Notification access screen. Return to the app and tap Refresh to see recent notification previews. The app keeps up to 40 previews locally on the device; the Flutter app does not send them to Gemini or automatically reply. For WhatsApp notifications, the app can open a reply-draft dialog with an editable starter message and copy it to the clipboard. You must open WhatsApp, verify the recipient and message, and press Send yourself. Notification previews can contain private information, so grant access only if you want this feature and revoke it from Android Settings at any time. This feature has not been verified on every Android device/OEM.
+The Android build registers a native notification listener. Open Settings > Notification AI > Allow access and enable Avantika in Android's Notification access screen. Return to the app and tap Refresh to see recent notification previews. Up to 40 previews are stored locally. Read-aloud uses the device TTS engine and does not send notification text to Gemini. For captured WhatsApp notifications, **AI reply** asks for confirmation before sending the selected title/text to Gemini, then shows an editable draft that can be copied. Review the correct recipient and message in WhatsApp and press Send yourself. No automatic sending is performed. Notification previews can contain private information; grant access only if you want this feature and revoke it from Android Settings at any time. Device/OEM validation is still required.
 
 ## Security
 Never commit API keys, debug tokens, signing keys, or private credentials. The imported Firebase configuration file was not uploaded.
@@ -57,11 +57,20 @@ Wake-to-live-listening handoff: after the user taps the wake listener notificati
 In Settings > Notification AI, each saved notification preview has a Read aloud control that uses the Android text-to-speech engine. Tap it again while speaking to stop. Speech voice and language depend on the voices installed in Android. Notification text stays on-device in Avantika; read-aloud does not send it to Gemini. This is an optional convenience and should be used with care around private messages.
 
 
-## Smart Reminder (initial version)
-Settings includes a local reminder card. Add a title and choose a date/time; Avantika schedules an Android `AlarmManager.setAndAllowWhileIdle` alarm and displays a notification when it fires. Reminders are stored on-device and can be cancelled from the list. Android 13+ notification permission is required. Delivery may be delayed by Doze/battery restrictions, and reminders are not restored after a device reboot in this initial version. Voice commands can create one-time relative reminders in English (for example, “remind me to drink water in 10 minutes”) and Hindi (for example, “mujhe medicine yaad dilana 30 minute baad”). Voice reminder parsing supports one-time relative reminders in minutes and hours up to 7 days. Settings also supports daily and weekly repeating alarms; Android may deliver repeating alarms inexactly due to battery policies. Voice-created recurring reminders and reboot restoration are not included yet. Test delivery on the target phone before relying on it for important events.
+## Smart Reminder
+Settings includes a local reminder card for one-time, daily and weekly reminders. Reminders are stored on-device and can be cancelled. Android alarm scheduling and a boot receiver reschedule future saved reminders after device restart or app replacement. Android 13+ notification permission is required. Delivery can still be delayed by Doze and manufacturer battery policies; test on the target phone before relying on reminders for important events. Voice parsing supports one-time relative reminders in English and Hindi.
 
 ## AI-assisted WhatsApp reply drafts
 - Notification Access can offer an **AI reply** action for captured WhatsApp notification previews.
 - Avantika asks for confirmation before sending the selected notification title/text to Gemini. The message is not sent to AI unless the user taps Continue.
 - The generated text opens in an editable draft. The user must review it, copy it, open WhatsApp, choose the correct conversation, and send manually.
 - No automatic WhatsApp sending or background reply is performed. If Firebase/AI is not configured or network access fails, the draft cannot be generated.
+
+
+## Live Translator (text MVP)
+Open Chat and tap the translate icon in the header. Choose a source language (or Auto detect) and a target language, enter or paste text, then tap Translate. The entered text is sent to Gemini only when you tap Translate; the result can be selected or copied. Supported choices currently include Hindi, English, Bengali, Urdu, Tamil, Telugu, Marathi, Gujarati, Spanish, French and Arabic. This is text translation, not continuous live microphone interpretation. Firebase AI setup and internet access are required.
+
+## Recent build checkpoint
+- GitHub Actions build #97 completed successfully on 2026-12-11.
+- Commit: `603cc5104b8a6842628fa427500e213e7309cf14` (AI-assisted WhatsApp reply drafts).
+- The latest translator change triggers a new APK build automatically when pushed to `main`.
