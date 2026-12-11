@@ -356,6 +356,114 @@ jobs:
           tree.write(manifest, encoding="utf-8", xml_declaration=True)
           PY
 
+      - name: Configure Smart Reminder alarms
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from textwrap import dedent
+          import xml.etree.ElementTree as ET
+          base = Path("android/app/src/main")
+          kotlin = base / "kotlin/com/example/avantika_ai"
+          kotlin.mkdir(parents=True, exist_ok=True)
+          (kotlin / "ReminderReceiver.kt").write_text(dedent('''\
+          package com.example.avantika_ai
+          import android.app.BroadcastReceiver
+          import android.app.NotificationChannel
+          import android.app.NotificationManager
+          import android.app.PendingIntent
+          import android.content.Context
+          import android.content.Intent
+          import android.os.Build
+          import androidx.core.app.NotificationCompat
+          class ReminderReceiver : BroadcastReceiver() {
+              override fun onReceive(context: Context, intent: Intent?) {
+                  val id = intent?.getIntExtra("id", 0) ?: return
+                  val title = intent.getStringExtra("title") ?: "Avantika reminder"
+                  val manager = context.getSystemService(NotificationManager::class.java)
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      manager.createNotificationChannel(NotificationChannel(CHANNEL_ID, "Avantika reminders", NotificationManager.IMPORTANCE_HIGH))
+                  }
+                  val open = context.packageManager.getLaunchIntentForPackage(context.packageName)
+                  val contentIntent = open?.let { PendingIntent.getActivity(context, id, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE) }
+                  val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+                      .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                      .setContentTitle("Avantika AI reminder")
+                      .setContentText(title)
+                      .setStyle(NotificationCompat.BigTextStyle().bigText(title))
+                      .setPriority(NotificationCompat.PRIORITY_HIGH)
+                      .setAutoCancel(true)
+                      .setContentIntent(contentIntent)
+                      .build()
+                  manager.notify(id, notification)
+              }
+              companion object { private const val CHANNEL_ID = "avantika_reminders" }
+          }
+          '''))
+          main = next(Path("android/app/src/main/kotlin").rglob("MainActivity.kt"))
+          source = main.read_text()
+          anchor = '                  MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "avantika/wake").setMethodCallHandler { call, result ->'
+          if anchor not in source:
+              raise SystemExit("Wake channel insertion anchor not found")
+          channel = dedent('''\
+                  MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "avantika/reminders").setMethodCallHandler { call, result ->
+                      when (call.method) {
+                          "schedule" -> {
+                              if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                                  requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 702)
+                                  result.error("NOTIFICATION_PERMISSION", "Allow notifications, then schedule the reminder again.", null)
+                              } else {
+                                  try {
+                                      val id = call.argument<Int>("id") ?: 0
+                                      val title = call.argument<String>("title") ?: "Reminder"
+                                      val atMillis = call.argument<Long>("atMillis") ?: 0L
+                                      val alarm = getSystemService(ALARM_SERVICE) as android.app.AlarmManager
+                                      val intent = Intent(this, ReminderReceiver::class.java).apply {
+                                          putExtra("id", id)
+                                          putExtra("title", title)
+                                      }
+                                      val pending = PendingIntent.getBroadcast(this, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                                      alarm.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, atMillis, pending)
+                                      result.success(true)
+                                  } catch (e: Exception) { result.error("REMINDER_FAILED", e.message, null) }
+                              }
+                          }
+                          "cancel" -> {
+                              val id = call.argument<Int>("id") ?: 0
+                              val intent = Intent(this, ReminderReceiver::class.java)
+                              val pending = PendingIntent.getBroadcast(this, id, intent, PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)
+                              if (pending != null) {
+                                  (getSystemService(ALARM_SERVICE) as android.app.AlarmManager).cancel(pending)
+                                  pending.cancel()
+                              }
+                              result.success(true)
+                          }
+                          else -> result.notImplemented()
+                      }
+                  }
+          ''')
+          source = source.replace(anchor, channel + "\n" + anchor)
+          source = source.replace("          import android.Manifest", "          import android.Manifest")
+          if "import android.os.Build" not in source:
+              source = source.replace("          import android.Manifest", "          import android.Manifest\n          import android.os.Build")
+          main.write_text(source)
+          manifest = base / "AndroidManifest.xml"
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+          tree = ET.parse(manifest)
+          root = tree.getroot()
+          ns = "{http://schemas.android.com/apk/res/android}"
+          perms = {p.attrib.get(ns+"name") for p in root.findall("uses-permission")}
+          for name in ["android.permission.POST_NOTIFICATIONS"]:
+              if name not in perms:
+                  p = ET.Element("uses-permission"); p.set(ns+"name", name); root.insert(0, p)
+          app = root.find("application")
+          if not any(r.attrib.get(ns+"name") == "com.example.avantika_ai.ReminderReceiver" for r in app.findall("receiver")):
+              receiver = ET.SubElement(app, "receiver")
+              receiver.set(ns+"name", "com.example.avantika_ai.ReminderReceiver")
+              receiver.set(ns+"enabled", "true")
+              receiver.set(ns+"exported", "false")
+          tree.write(manifest, encoding="utf-8", xml_declaration=True)
+          PY
+
       - name: Install dependencies
         run: flutter pub get
 
