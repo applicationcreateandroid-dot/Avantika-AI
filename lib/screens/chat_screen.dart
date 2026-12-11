@@ -175,7 +175,7 @@ class _ChatScreenState extends State<ChatScreen> {
           gradient: LinearGradient(colors: [_cyan, _blue, _purple]),
         ), child: const Icon(Icons.auto_awesome_rounded, color: Color(0xFF07101F))),
         const SizedBox(width: 12),
-        const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const SizedBox(width: 145, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('Avantika AI', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
           SizedBox(height: 3),
           Row(children: [Icon(Icons.circle, color: Color(0xFF52E6A5), size: 7), SizedBox(width: 6), Text('Your AI companion', style: TextStyle(color: Colors.white60, fontSize: 11))]),
