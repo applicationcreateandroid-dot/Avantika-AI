@@ -351,6 +351,37 @@ class _AssistantOrbState extends State<_AssistantOrb>
                     ]),
                   ),
                 ),
+                // Glossy glass highlights for a polished energy-core finish.
+                Positioned(
+                  top: 13,
+                  left: 24,
+                  child: Transform.rotate(
+                    angle: -0.48,
+                    child: Container(
+                      width: 48,
+                      height: 13,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        gradient: LinearGradient(
+                          colors: [Colors.white.withOpacity(.62), Colors.white.withOpacity(.02)],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  right: 17,
+                  bottom: 22,
+                  child: Container(
+                    width: 15,
+                    height: 15,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withOpacity(.20),
+                      boxShadow: [BoxShadow(color: Colors.white.withOpacity(.30), blurRadius: 12)],
+                    ),
+                  ),
+                ),
                 Transform.rotate(
                   angle: -angle,
                   child: Icon(icon, color: _bg, size: widget.style == 3 ? 46 : 51),
