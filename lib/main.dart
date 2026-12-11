@@ -243,7 +243,10 @@ class _AvantikaAvatarState extends State<_AvantikaAvatar>
             scale: scale,
             child: CustomPaint(
               size: const Size(166, 178),
-              painter: _HolographicAvatarPainter(glow: .65 + _breath.value * .25),
+              painter: _HolographicAvatarPainter(
+                glow: .65 + _breath.value * .25,
+                blink: _breath.value > .94 ? (_breath.value - .94) / .06 : 0,
+              ),
             ),
           ),
           const Positioned(top: 15, right: 26, child: _OrbStar(size: 4)),
@@ -256,8 +259,9 @@ class _AvantikaAvatarState extends State<_AvantikaAvatar>
 }
 
 class _HolographicAvatarPainter extends CustomPainter {
-  _HolographicAvatarPainter({required this.glow});
+  _HolographicAvatarPainter({required this.glow, required this.blink});
   final double glow;
+  final double blink;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -337,6 +341,20 @@ class _HolographicAvatarPainter extends CustomPainter {
     p.color = const Color(0xFF4CE8F0);
     canvas.drawCircle(const Offset(71, 73), 2.8, p);
     canvas.drawCircle(const Offset(95, 73), 2.8, p);
+    if (blink > 0) {
+      final lid = Paint()
+        ..color = const Color(0xFFFFD4D0)
+        ..strokeWidth = 5.5 * blink
+        ..strokeCap = StrokeCap.round;
+      canvas.drawLine(const Offset(65, 73), const Offset(77, 73), lid);
+      canvas.drawLine(const Offset(89, 73), const Offset(101, 73), lid);
+      final lash = Paint()
+        ..color = _purple.withOpacity(blink)
+        ..strokeWidth = 1.2
+        ..strokeCap = StrokeCap.round;
+      canvas.drawLine(const Offset(65, 70), const Offset(77, 70), lash);
+      canvas.drawLine(const Offset(89, 70), const Offset(101, 70), lash);
+    }
     detail.strokeWidth = 1.5;
     canvas.drawLine(const Offset(83, 73), const Offset(80, 84), detail);
     final smile = Path()
