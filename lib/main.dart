@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'theme/avantika_appearance.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -25,27 +26,30 @@ const _cyan = Color(0xFF62EAF5);
 const _blue = Color(0xFF4F91FF);
 const _purple = Color(0xFF9270FF);
 const _pink = Color(0xFFE18CFF);
+final ValueNotifier<int> _appearanceRefresh = ValueNotifier<int>(0);
+Future<void> _saveAppearance(String key, int value) async {
+  await AvantikaAppearance.setValue(key, value);
+  _appearanceRefresh.value++;
+}
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await FirebaseBootstrap.initialize();
+  await AvantikaAppearance.load();
   runApp(const AvantikaApp());
 }
 
 class AvantikaApp extends StatelessWidget {
   const AvantikaApp({super.key});
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    debugShowCheckedModeBanner: false,
-    title: 'Avantika AI',
-    theme: ThemeData(
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: _bg,
-      colorScheme: ColorScheme.fromSeed(seedColor: _cyan, brightness: Brightness.dark),
-      useMaterial3: true,
-      fontFamily: 'Roboto',
+  Widget build(BuildContext context) => ValueListenableBuilder<int>(
+    valueListenable: _appearanceRefresh,
+    builder: (context, version, _) => MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Avantika AI',
+      theme: AvantikaAppearance.theme(),
+      home: const MainShell(),
     ),
-    home: const MainShell(),
   );
 }
 
@@ -92,14 +96,13 @@ class _MainShellState extends State<MainShell> {
 
   Future<void> _loadAccent() async {
     final prefs = await SharedPreferences.getInstance();
-    if (mounted) setState(() => _accentIndex = (prefs.getInt('avantika_accent') ?? 0).clamp(0, 3).toInt());
+    if (mounted) setState(() => _accentIndex = AvantikaAppearance.accentIndex.clamp(0, 3).toInt());
   }
 
   Future<void> _setAccent(int index) async {
     final safeIndex = index.clamp(0, 3).toInt();
     setState(() => _accentIndex = safeIndex);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('avantika_accent', safeIndex);
+    await _saveAppearance('accent', safeIndex);
   }
 
   Future<void> _setOrbStyle(int style) async {
@@ -803,6 +806,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (selected != null) widget.onAccentChanged(selected);
   }
 
+  Future<void> _chooseAppearance(String key, String title, List<String> options) async {
+    final current = key == 'theme' ? AvantikaAppearance.themeIndex :
+      key == 'accent' ? AvantikaAppearance.accentIndex :
+      key == 'text' ? AvantikaAppearance.textIndex : AvantikaAppearance.textSizeIndex;
+    final selected = await showDialog<int>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        title: Text(title),
+        children: List.generate(options.length, (i) => RadioListTile<int>(
+          value: i, groupValue: current, activeColor: AvantikaAppearance.accent,
+          title: Text(options[i]),
+          onChanged: (value) => Navigator.pop(dialogContext, value),
+        )),
+      ),
+    );
+    if (selected != null) await _saveAppearance(key, selected);
+    if (mounted) setState(() {});
+  }
+
   Future<void> _chooseLanguage() async {
     const options = ['Hindi / English', 'Hindi', 'English'];
     final selected = await showDialog<String>(
@@ -864,7 +887,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _section('Appearance', 'Personalise the assistant core and app look'),
     _OrbStylePicker(selected: widget.orbStyle, onChanged: widget.onOrbStyleChanged),
     const SizedBox(height: 8),
-    _PreferenceTile(icon: Icons.palette_outlined, title: 'Accent color', value: ['Cyan', 'Purple', 'Pink', 'Ocean'][widget.accentIndex.clamp(0, 3)], onTap: _chooseAccent),
+    _PreferenceTile(icon: Icons.dark_mode_outlined, title: 'App theme', value: AvantikaAppearance.themeNames[AvantikaAppearance.themeIndex], onTap: () => _chooseAppearance('theme', 'App theme', AvantikaAppearance.themeNames)),
+    const SizedBox(height: 7),
+    _PreferenceTile(icon: Icons.palette_outlined, title: 'Accent color', value: AvantikaAppearance.accentNames[AvantikaAppearance.accentIndex], onTap: () => _chooseAppearance('accent', 'Accent color', AvantikaAppearance.accentNames)),
+    const SizedBox(height: 7),
+    _PreferenceTile(icon: Icons.format_color_text_rounded, title: 'Text color', value: AvantikaAppearance.textNames[AvantikaAppearance.textIndex], onTap: () => _chooseAppearance('text', 'Text color', AvantikaAppearance.textNames)),
+    const SizedBox(height: 7),
+    _PreferenceTile(icon: Icons.text_fields_rounded, title: 'Text size', value: AvantikaAppearance.textSizes[AvantikaAppearance.textSizeIndex], onTap: () => _chooseAppearance('size', 'Text size', AvantikaAppearance.textSizes)),
     _section('Language & Voice', 'Speech and language preferences'),
     _PreferenceTile(icon: Icons.language_rounded, title: 'Language', value: _language, onTap: _chooseLanguage),
     const SizedBox(height: 7),
