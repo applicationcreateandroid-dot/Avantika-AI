@@ -56,6 +56,8 @@ class _VoiceScreenState extends State<VoiceScreen> {
   String _answer = '';
   String _locale = 'hi_IN';
   String _gender = 'default';
+  String? _selectedVoiceName;
+  String? _selectedVoiceLocale;
   int _mode = 0;
   double _rate = .46;
   List<Map<String, String>> _voices = [];
@@ -127,6 +129,8 @@ class _VoiceScreenState extends State<VoiceScreen> {
       _mode = (p.getInt('voice_mode') ?? 0).clamp(0, 9).toInt();
       _locale = p.getString('voice_locale') ?? 'hi_IN';
       _gender = p.getString('voice_gender') ?? 'default';
+      _selectedVoiceName = p.getString('voice_selected_name');
+      _selectedVoiceLocale = p.getString('voice_selected_locale');
       _rate = p.getDouble('voice_rate') ?? .46;
       _liveEnabled = _mode == 1;
     });
@@ -137,6 +141,8 @@ class _VoiceScreenState extends State<VoiceScreen> {
     await p.setInt('voice_mode', _mode);
     await p.setString('voice_locale', _locale);
     await p.setString('voice_gender', _gender);
+    if (_selectedVoiceName != null) await p.setString('voice_selected_name', _selectedVoiceName!);
+    if (_selectedVoiceLocale != null) await p.setString('voice_selected_locale', _selectedVoiceLocale!);
     await p.setDouble('voice_rate', _rate);
   }
 
@@ -338,7 +344,12 @@ class _VoiceScreenState extends State<VoiceScreen> {
   }
 
   Future<void> _applyVoice() async {
-    if (_gender == 'default' || _voices.isEmpty) return;
+    if (_voices.isEmpty) return;
+    if (_selectedVoiceName != null && _selectedVoiceLocale != null) {
+      await _tts.setVoice({'name': _selectedVoiceName!, 'locale': _selectedVoiceLocale!});
+      return;
+    }
+    if (_gender == 'default') return;
     final wanted = _gender == 'female' ? <String>['female', 'woman'] : <String>['male', 'man'];
     final locale = _locale == 'hi_IN' ? 'hi' : 'en';
     final matches = _voices.where((v) {

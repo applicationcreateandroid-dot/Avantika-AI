@@ -10,6 +10,7 @@ import 'services/gemini_chat_service.dart';
 import 'services/chat_history_store.dart';
 import 'screens/chat_screen.dart';
 import 'screens/voice_screen.dart';
+import 'screens/voice_mode_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/vision_screen.dart';
 import 'screens/internet_research_screen.dart';
@@ -114,32 +115,7 @@ class _MainShellState extends State<MainShell> {
 
   Future<void> _openVoiceModePage() async {
     await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => Scaffold(
-        appBar: AppBar(
-          title: const Text('Voice & AI Models', style: TextStyle(fontWeight: FontWeight.w800)),
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded),
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-          actions: [
-            IconButton(
-              tooltip: 'Voice settings',
-              icon: const Icon(Icons.tune_rounded),
-              onPressed: () => showModalBottomSheet<void>(
-                context: context,
-                backgroundColor: Theme.of(context).colorScheme.surface,
-                builder: (sheetContext) => const SafeArea(
-                  child: Padding(
-                    padding: EdgeInsets.all(18),
-                    child: Text('Voice preferences are available on the Voice Studio page.'),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-        body: const SafeArea(child: VoiceScreen()),
-      ),
+      builder: (_) => const VoiceModeScreen(),
     ));
   }
 
