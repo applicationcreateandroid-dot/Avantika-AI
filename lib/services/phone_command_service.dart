@@ -18,6 +18,27 @@ class PhoneCommandService {
               : Uri.parse('https://music.youtube.com/');
       return _open(musicUri, 'Music app खोल रहा हूँ। वहाँ अपना गाना चुनें और Play दबाएँ।');
     }
+    final youtubeQuery = _extractSearchQuery(rawCommand, [
+      RegExp(r'(?:youtube|यूट्यूब)\\s+(?:par\\s+)?(.+?)\\s+(?:search karo|search kar|dhundo|ढूंढो|खोजो)', caseSensitive: false),
+      RegExp(r'(?:search|find)\\s+(?:on\\s+)?youtube\\s+(.+)', caseSensitive: false),
+    ]);
+    if (youtubeQuery != null) {
+      return _open(
+        Uri.https('www.youtube.com', '/results', {'search_query': youtubeQuery}),
+        'YouTube par $youtubeQuery search kar raha hoon.',
+      );
+    }
+    final googleQuery = _extractSearchQuery(rawCommand, [
+      RegExp(r'(?:google|गूगल)\\s+(?:par\\s+)?(.+?)\\s+(?:search karo|search kar|dhundo|ढूंढो|खोजो)', caseSensitive: false),
+      RegExp(r'(?:search|find)\\s+(?:on\\s+)?google\\s+(.+)', caseSensitive: false),
+    ]);
+    if (googleQuery != null) {
+      return _open(
+        Uri.https('www.google.com', '/search', {'q': googleQuery}),
+        'Google par $googleQuery search kar raha hoon.',
+      );
+    }
+
     if (_hasAny(command, ['youtube kholo', 'open youtube', 'youtube open', 'यूट्यूब खोलो'])) {
       return _open(Uri(scheme: 'https', host: 'www.youtube.com'),
           'YouTube खोल रहा हूँ।');
@@ -62,6 +83,15 @@ class PhoneCommandService {
 
   static bool _hasAny(String value, List<String> phrases) =>
       phrases.any(value.contains);
+
+  static String? _extractSearchQuery(String raw, List<RegExp> patterns) {
+    for (final pattern in patterns) {
+      final match = pattern.firstMatch(raw.trim());
+      final query = match?.group(1)?.trim();
+      if (query != null && query.isNotEmpty) return query;
+    }
+    return null;
+  }
 
   // Supported examples:
   // "WhatsApp 919876543210 message Hello"
