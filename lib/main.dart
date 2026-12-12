@@ -59,11 +59,16 @@ class _MainShellState extends State<MainShell> {
   int _page = 0;
   bool _voiceOpen = false;
   int _orbStyle = 0;
+  int _accentIndex = 0;
+  static const _accentColors = [Color(0xFF62EAF5), Color(0xFFB18CFF), Color(0xFFFF648D), Color(0xFF70D8FF)];
+  static const _accentNames = ['Cyan', 'Purple', 'Pink', 'Ocean'];
+  Color get _accentColor => _accentColors[_accentIndex.clamp(0, _accentColors.length - 1)];
 
   @override
   void initState() {
     super.initState();
     _loadOrbStyle();
+    _loadAccent();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _openVoiceIfWakeDetected();
     });
@@ -83,6 +88,18 @@ class _MainShellState extends State<MainShell> {
   Future<void> _loadOrbStyle() async {
     final prefs = await SharedPreferences.getInstance();
     if (mounted) setState(() => _orbStyle = prefs.getInt('avantika_orb_style') ?? 0);
+  }
+
+  Future<void> _loadAccent() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (mounted) setState(() => _accentIndex = (prefs.getInt('avantika_accent') ?? 0).clamp(0, 3).toInt());
+  }
+
+  Future<void> _setAccent(int index) async {
+    final safeIndex = index.clamp(0, 3).toInt();
+    setState(() => _accentIndex = safeIndex);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('avantika_accent', safeIndex);
   }
 
   Future<void> _setOrbStyle(int style) async {
@@ -118,7 +135,7 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
-    final pages = [HomeScreen(onChatTap: () => setState(() => _page = 1), onSettingsTap: () => setState(() => _page = 3), onVoiceTap: _openVoice, orbStyle: _orbStyle), const ChatScreen(), const HistoryScreen(), SettingsScreen(orbStyle: _orbStyle, onOrbStyleChanged: _setOrbStyle, onVoiceTap: _openVoice)];
+    final pages = [HomeScreen(onChatTap: () => setState(() => _page = 1), onSettingsTap: () => setState(() => _page = 3), onVoiceTap: _openVoice, orbStyle: _orbStyle), const ChatScreen(), const HistoryScreen(), SettingsScreen(orbStyle: _orbStyle, onOrbStyleChanged: _setOrbStyle, onVoiceTap: _openVoice, accentIndex: _accentIndex, onAccentChanged: _setAccent)];
     return Scaffold(
       appBar: AppBar(
         backgroundColor: _bg,
@@ -137,7 +154,7 @@ class _MainShellState extends State<MainShell> {
         const Positioned(bottom: -130, left: -110, child: _GlowBlob(color: _blue, size: 270)),
         SafeArea(child: IndexedStack(index: _page, children: pages)),
       ]),
-      bottomNavigationBar: _BottomNav(selected: _navSelection, voiceActive: _voiceOpen, onSelect: (v) {
+      bottomNavigationBar: _BottomNav(selected: _navSelection, voiceActive: _voiceOpen, accentColor: _accentColor, onSelect: (v) {
         if (v == 2) { _openVoice(); return; }
         setState(() => _page = v == 0 ? 0 : v == 1 ? 1 : v == 3 ? 2 : 3);
       }),
@@ -153,9 +170,10 @@ class _GlowBlob extends StatelessWidget {
 }
 
 class _BottomNav extends StatelessWidget {
-  const _BottomNav({required this.selected, required this.voiceActive, required this.onSelect});
+  const _BottomNav({required this.selected, required this.voiceActive, required this.accentColor, required this.onSelect});
   final int selected;
   final bool voiceActive;
+  final Color accentColor;
   final ValueChanged<int> onSelect;
   @override
   Widget build(BuildContext context) => SafeArea(top: false, child: Padding(
@@ -164,11 +182,11 @@ class _BottomNav extends StatelessWidget {
       filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
       child: Container(height: 84, decoration: BoxDecoration(color: const Color(0xE6192942), borderRadius: BorderRadius.circular(27), border: Border.all(color: Colors.white.withOpacity(.13))),
         child: Row(children: [
-          _NavItem(icon: Icons.home_rounded, label: 'Home', active: selected == 0, onTap: () => onSelect(0)),
-          _NavItem(icon: Icons.chat_bubble_rounded, label: 'Chat', active: selected == 1, onTap: () => onSelect(1)),
-          Expanded(child: Center(child: Transform.translate(offset: const Offset(0, -7), child: GestureDetector(onTap: () => onSelect(2), child: Container(width: 58, height: 58, decoration: BoxDecoration(shape: BoxShape.circle, gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [_cyan, _blue, _purple]), boxShadow: [BoxShadow(color: _cyan.withOpacity(.32), blurRadius: 22, spreadRadius: 1)], border: Border.all(color: Colors.white.withOpacity(.7), width: 1.4)), child: Icon(voiceActive ? Icons.pause_rounded : Icons.mic_rounded, color: _bg, size: 29)))))),
-          _NavItem(icon: Icons.history_rounded, label: 'History', active: selected == 3, onTap: () => onSelect(3)),
-          _NavItem(icon: Icons.settings_rounded, label: 'Settings', active: selected == 4, onTap: () => onSelect(4)),
+          _NavItem(icon: Icons.home_rounded, label: 'Home', active: selected == 0, accentColor: accentColor, onTap: () => onSelect(0)),
+          _NavItem(icon: Icons.chat_bubble_rounded, label: 'Chat', active: selected == 1, accentColor: accentColor, onTap: () => onSelect(1)),
+          Expanded(child: Center(child: Transform.translate(offset: const Offset(0, -7), child: GestureDetector(onTap: () => onSelect(2), child: Container(width: 58, height: 58, decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [accentColor, _blue, _purple]), boxShadow: [BoxShadow(color: accentColor.withOpacity(.32), blurRadius: 22, spreadRadius: 1)], border: Border.all(color: Colors.white.withOpacity(.7), width: 1.4)), child: Icon(voiceActive ? Icons.pause_rounded : Icons.mic_rounded, color: _bg, size: 29)))))),
+          _NavItem(icon: Icons.history_rounded, label: 'History', active: selected == 3, accentColor: accentColor, onTap: () => onSelect(3)),
+          _NavItem(icon: Icons.settings_rounded, label: 'Settings', active: selected == 4, accentColor: accentColor, onTap: () => onSelect(4)),
         ]),
       ),
     )),
@@ -176,11 +194,11 @@ class _BottomNav extends StatelessWidget {
 }
 
 class _NavItem extends StatelessWidget {
-  const _NavItem({required this.icon, required this.label, required this.active, required this.onTap});
-  final IconData icon; final String label; final bool active; final VoidCallback onTap;
+  const _NavItem({required this.icon, required this.label, required this.active, required this.accentColor, required this.onTap});
+  final IconData icon; final String label; final bool active; final Color accentColor; final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
-    final c = active ? _cyan : Colors.white54;
+    final c = active ? accentColor : Colors.white54;
     return Expanded(child: InkWell(onTap: onTap, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
       Icon(icon, color: c, size: 21), const SizedBox(height: 4),
       Text(label, style: TextStyle(color: c, fontSize: 10, fontWeight: active ? FontWeight.w700 : FontWeight.w400)),
@@ -739,10 +757,12 @@ class _QuickTile extends StatelessWidget {
 }
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key, required this.orbStyle, required this.onOrbStyleChanged, required this.onVoiceTap});
+  const SettingsScreen({super.key, required this.orbStyle, required this.onOrbStyleChanged, required this.onVoiceTap, required this.accentIndex, required this.onAccentChanged});
   final int orbStyle;
   final ValueChanged<int> onOrbStyleChanged;
   final VoidCallback onVoiceTap;
+  final int accentIndex;
+  final ValueChanged<int> onAccentChanged;
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
@@ -763,6 +783,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _mode = (prefs.getInt('avantika_assistant_mode') ?? 0).clamp(0, 4).toInt();
       _language = prefs.getString('avantika_language') ?? 'Hindi / English';
     });
+  }
+
+  Future<void> _chooseAccent() async {
+    const names = ['Cyan', 'Purple', 'Pink', 'Ocean'];
+    const colors = [Color(0xFF62EAF5), Color(0xFFB18CFF), Color(0xFFFF648D), Color(0xFF70D8FF)];
+    final selected = await showDialog<int>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        backgroundColor: _panel,
+        title: const Text('Choose accent color'),
+        children: List.generate(names.length, (i) => RadioListTile<int>(
+          value: i, groupValue: widget.accentIndex, activeColor: colors[i],
+          title: Row(children: [Icon(Icons.circle, color: colors[i], size: 14), const SizedBox(width: 10), Text(names[i])]),
+          onChanged: (value) => Navigator.pop(dialogContext, value),
+        )),
+      ),
+    );
+    if (selected != null) widget.onAccentChanged(selected);
   }
 
   Future<void> _chooseLanguage() async {
@@ -826,7 +864,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _section('Appearance', 'Personalise the assistant core and app look'),
     _OrbStylePicker(selected: widget.orbStyle, onChanged: widget.onOrbStyleChanged),
     const SizedBox(height: 8),
-    const _PreferenceTile(icon: Icons.palette_outlined, title: 'Theme', value: 'Midnight glass • Cyan / Blue / Purple'),
+    _PreferenceTile(icon: Icons.palette_outlined, title: 'Accent color', value: ['Cyan', 'Purple', 'Pink', 'Ocean'][widget.accentIndex.clamp(0, 3)], onTap: _chooseAccent),
     _section('Language & Voice', 'Speech and language preferences'),
     _PreferenceTile(icon: Icons.language_rounded, title: 'Language', value: _language, onTap: _chooseLanguage),
     const SizedBox(height: 7),
@@ -1372,17 +1410,17 @@ class _ModeTile extends StatelessWidget {
 }
 
 class _PreferenceTile extends StatelessWidget {
-  const _PreferenceTile({required this.icon, required this.title, required this.value});
-  final IconData icon; final String title, value;
+  const _PreferenceTile({required this.icon, required this.title, required this.value, this.onTap});
+  final IconData icon; final String title, value; final VoidCallback? onTap;
   @override
-  Widget build(BuildContext context) => _GlassCard(child: Row(children: [
+  Widget build(BuildContext context) => InkWell(onTap: onTap, borderRadius: BorderRadius.circular(22), child: _GlassCard(child: Row(children: [
     Icon(icon, color: _cyan, size: 21), const SizedBox(width: 13),
     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
       const SizedBox(height: 3), Text(value, style: const TextStyle(color: Colors.white60, fontSize: 10)),
     ])),
     const Icon(Icons.chevron_right_rounded, color: Colors.white54, size: 21),
-  ]));
+  ])));
 }
 
 
