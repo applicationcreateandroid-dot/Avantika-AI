@@ -232,7 +232,7 @@ class HomeScreen extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(pad, compact ? 8 : 14, pad, 30),
       children: [
         Row(children: [
-          const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('AVANTIKA AI', style: TextStyle(color: red, fontSize: 10, letterSpacing: 2.3, fontWeight: FontWeight.w900)),
             SizedBox(height: 4), Text('Your personal AI companion', style: TextStyle(color: AvantikaAppearance.mutedText, fontSize: 11)),
           ])),
@@ -243,7 +243,7 @@ class HomeScreen extends StatelessWidget {
         const SizedBox(height: 3),
         const Center(child: Text("I'm Avantika", style: TextStyle(color: Color(0xFFFF7188), fontSize: 14, fontWeight: FontWeight.w700))),
         const SizedBox(height: 3),
-        const Center(child: Text('How can I help you today?', style: TextStyle(color: AvantikaAppearance.mutedText, fontSize: 11))),
+        Center(child: Text('How can I help you today?', style: TextStyle(color: AvantikaAppearance.mutedText, fontSize: 11))),
         Center(child: SizedBox(height: compact ? 214 : 246, child: Stack(alignment: Alignment.center, children: [
           Container(width: compact ? 188 : 220, height: compact ? 188 : 220, decoration: BoxDecoration(shape: BoxShape.circle,
             gradient: RadialGradient(colors: [red.withOpacity(.20), red.withOpacity(.06), Colors.transparent]),
@@ -264,7 +264,7 @@ class HomeScreen extends StatelessWidget {
           padding: const EdgeInsets.all(11), decoration: BoxDecoration(color: AvantikaAppearance.surface, borderRadius: BorderRadius.circular(28), border: Border.all(color: AvantikaAppearance.mutedText.withOpacity(.22))),
           child: Row(children: [
             Icon(Icons.attach_file_rounded, color: AvantikaAppearance.mutedText, size: 19), const SizedBox(width: 10),
-            const Expanded(child: Text('Type a message...', style: TextStyle(color: AvantikaAppearance.mutedText, fontSize: 12))),
+            Expanded(child: Text('Type a message...', style: TextStyle(color: AvantikaAppearance.mutedText, fontSize: 12))),
             Container(width: 34, height: 34, decoration: BoxDecoration(color: red, shape: BoxShape.circle), child: const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 19)),
           ]))),
         const SizedBox(height: 18),
