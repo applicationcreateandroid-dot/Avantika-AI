@@ -748,6 +748,7 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   int _mode = 0;
+  String _language = 'Hindi / English';
 
   @override
   void initState() {
@@ -757,7 +758,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _loadAssistantMode() async {
     final prefs = await SharedPreferences.getInstance();
-    if (mounted) setState(() => _mode = (prefs.getInt('avantika_assistant_mode') ?? 0).clamp(0, 4).toInt());
+    if (mounted) setState(() {
+      _mode = (prefs.getInt('avantika_assistant_mode') ?? 0).clamp(0, 4).toInt();
+      _language = prefs.getString('avantika_language') ?? 'Hindi / English';
+    });
+  }
+
+  Future<void> _chooseLanguage() async {
+    const options = ['Hindi / English', 'Hindi', 'English'];
+    final selected = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        backgroundColor: _panel,
+        title: const Text('Choose language'),
+        children: options.map((option) => RadioListTile<String>(
+          value: option, groupValue: _language, title: Text(option), activeColor: _cyan,
+          onChanged: (value) => Navigator.pop(dialogContext, value),
+        )).toList(),
+      ),
+    );
+    if (selected == null || !mounted) return;
+    setState(() => _language = selected);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('avantika_language', selected);
   }
 
   Future<void> _setAssistantMode(int index) async {
@@ -804,7 +827,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     const SizedBox(height: 8),
     const _PreferenceTile(icon: Icons.palette_outlined, title: 'Theme', value: 'Midnight glass • Cyan / Blue / Purple'),
     _section('Language & Voice', 'Speech and language preferences'),
-    const _PreferenceTile(icon: Icons.language_rounded, title: 'Language', value: 'Hindi / English'),
+    _PreferenceTile(icon: Icons.language_rounded, title: 'Language', value: _language, onTap: _chooseLanguage),
     const SizedBox(height: 7),
     const _PreferenceTile(icon: Icons.record_voice_over_rounded, title: 'Voice', value: 'Installed Android voices'),
     _section('Reminders', 'Manage scheduled reminders'),
