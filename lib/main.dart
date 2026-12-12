@@ -65,8 +65,8 @@ class _MainShellState extends State<MainShell> {
   bool _voiceOpen = false;
   int _orbStyle = 0;
   int _accentIndex = 0;
-  static const _accentColors = [Color(0xFF62EAF5), Color(0xFFB18CFF), Color(0xFFFF648D), Color(0xFF70D8FF)];
-  static const _accentNames = ['Cyan', 'Purple', 'Pink', 'Ocean'];
+  static const _accentColors = [Color(0xFF62EAF5), Color(0xFFB18CFF), Color(0xFFFF648D), Color(0xFF70D8FF), Color(0xFF65D6A2), Color(0xFFFFC46B), Color(0xFFFF647C)];
+  static const _accentNames = ['Cyan', 'Purple', 'Pink', 'Ocean', 'Green', 'Amber', 'Red'];
   Color get _accentColor => _accentColors[_accentIndex.clamp(0, _accentColors.length - 1)];
 
   @override
@@ -97,11 +97,11 @@ class _MainShellState extends State<MainShell> {
 
   Future<void> _loadAccent() async {
     final prefs = await SharedPreferences.getInstance();
-    if (mounted) setState(() => _accentIndex = AvantikaAppearance.accentIndex.clamp(0, 3).toInt());
+    if (mounted) setState(() => _accentIndex = AvantikaAppearance.accentIndex.clamp(0, 6).toInt());
   }
 
   Future<void> _setAccent(int index) async {
-    final safeIndex = index.clamp(0, 3).toInt();
+    final safeIndex = index.clamp(0, 6).toInt();
     setState(() => _accentIndex = safeIndex);
     await _saveAppearance('accent', safeIndex);
   }
@@ -132,9 +132,9 @@ class _MainShellState extends State<MainShell> {
       barrierColor: Colors.black.withOpacity(.72),
       builder: (context) => Container(
         height: MediaQuery.of(context).size.height * .78,
-        decoration: const BoxDecoration(
-          color: _bg,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+        decoration: BoxDecoration(
+          color: AvantikaAppearance.background,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
           border: Border(top: BorderSide(color: Colors.white24)),
         ),
         child: SafeArea(child: VoiceScreen(autoListen: autoListen)),
@@ -148,7 +148,8 @@ class _MainShellState extends State<MainShell> {
     final pages = [HomeScreen(onChatTap: () => setState(() => _page = 1), onSettingsTap: () => setState(() => _page = 3), onVoiceTap: _openVoice, orbStyle: _orbStyle), const ChatScreen(), const HistoryScreen(), SettingsScreen(orbStyle: _orbStyle, onOrbStyleChanged: _setOrbStyle, onVoiceTap: _openVoiceModePage, accentIndex: _accentIndex, onAccentChanged: _setAccent)];
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: _bg,
+        backgroundColor: AvantikaAppearance.background,
+        foregroundColor: AvantikaAppearance.text,
         surfaceTintColor: Colors.transparent,
         title: Row(children: [
           const AvantikaAvatar(size: 36),
@@ -190,7 +191,7 @@ class _BottomNav extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(12, 5, 12, 10),
     child: ClipRRect(borderRadius: BorderRadius.circular(27), child: BackdropFilter(
       filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-      child: Container(height: 84, decoration: BoxDecoration(color: const Color(0xE6192942), borderRadius: BorderRadius.circular(27), border: Border.all(color: Colors.white.withOpacity(.13))),
+      child: Container(height: 84, decoration: BoxDecoration(color: AvantikaAppearance.surface.withOpacity(.88), borderRadius: BorderRadius.circular(27), border: Border.all(color: Colors.white.withOpacity(.13))),
         child: Row(children: [
           _NavItem(icon: Icons.home_rounded, label: 'Home', active: selected == 0, accentColor: accentColor, onTap: () => onSelect(0)),
           _NavItem(icon: Icons.chat_bubble_rounded, label: 'Chat', active: selected == 1, accentColor: accentColor, onTap: () => onSelect(1)),
