@@ -35,7 +35,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   Future<void> _showConversation(ChatSession session) async {
     await showDialog<void>(context: context, builder: (dialogContext) => AlertDialog(
-      backgroundColor: const Color(0xFF17243B),
+      backgroundColor: AvantikaAppearance.surface,
       title: Text(session.title, maxLines: 2, overflow: TextOverflow.ellipsis),
       content: SizedBox(width: 420, height: MediaQuery.of(context).size.height * .55,
         child: ListView.builder(itemCount: session.messages.length, itemBuilder: (context, index) {
@@ -44,7 +44,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           return Align(alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
             child: Container(margin: const EdgeInsets.only(bottom: 9), padding: const EdgeInsets.all(11),
               constraints: const BoxConstraints(maxWidth: 300),
-              decoration: BoxDecoration(color: mine ? const Color(0xFF315B9A) : const Color(0xFF24334D), borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(color: mine ? AvantikaAppearance.accent.withOpacity(.32) : AvantikaAppearance.surface, borderRadius: BorderRadius.circular(14)),
               child: Text(message.text, style: const TextStyle(height: 1.4))));
         })),
       actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Close'))],
@@ -55,7 +55,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Widget build(BuildContext context) => RefreshIndicator(
     onRefresh: _load,
     child: _loading ? const Center(child: CircularProgressIndicator()) : _sessions.isEmpty
-      ? ListView(children: const [SizedBox(height: 150), Icon(Icons.history, size: 48, color: Color(0xFF55D9F5)), SizedBox(height: 12), Center(child: Text('No saved conversations yet', style: TextStyle(color: Colors.white60)))])
+      ? ListView(children: const [SizedBox(height: 150), Icon(Icons.history, size: 48, color: Color(0xFF55D9F5)), SizedBox(height: 12), Center(child: Text('No saved conversations yet', style: TextStyle(color: AvantikaAppearance.mutedText)))])
       : ListView.builder(padding: const EdgeInsets.all(16), itemCount: _sessions.length, itemBuilder: (context, i) {
           final s = _sessions[i];
           return Card(color: AvantikaAppearance.surface, child: ListTile(
