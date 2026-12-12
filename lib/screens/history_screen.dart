@@ -19,6 +19,24 @@ class _HistoryScreenState extends State<HistoryScreen> {
     if (mounted) setState(() { _sessions = sessions; _loading = false; });
   }
 
+  Future<void> _showConversation(ChatSession session) async {
+    await showDialog<void>(context: context, builder: (dialogContext) => AlertDialog(
+      backgroundColor: const Color(0xFF17243B),
+      title: Text(session.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+      content: SizedBox(width: 420, height: MediaQuery.of(context).size.height * .55,
+        child: ListView.builder(itemCount: session.messages.length, itemBuilder: (context, index) {
+          final message = session.messages[index];
+          final mine = message.role == 'user';
+          return Align(alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+            child: Container(margin: const EdgeInsets.only(bottom: 9), padding: const EdgeInsets.all(11),
+              constraints: const BoxConstraints(maxWidth: 300),
+              decoration: BoxDecoration(color: mine ? const Color(0xFF315B9A) : const Color(0xFF24334D), borderRadius: BorderRadius.circular(14)),
+              child: Text(message.text, style: const TextStyle(height: 1.4))));
+        })),
+      actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Close'))],
+    ));
+  }
+
   @override
   Widget build(BuildContext context) => RefreshIndicator(
     onRefresh: _load,
@@ -27,10 +45,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
       : ListView.builder(padding: const EdgeInsets.all(16), itemCount: _sessions.length, itemBuilder: (context, i) {
           final s = _sessions[i];
           return Card(color: const Color(0xFF18233A), child: ListTile(
+            onTap: () => _showConversation(s),
             leading: const Icon(Icons.chat_bubble_outline, color: Color(0xFF55D9F5)),
             title: Text(s.title, maxLines: 1, overflow: TextOverflow.ellipsis),
             subtitle: Text('${s.messages.length} messages • ${s.updatedAt.toLocal()}'),
-            trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed: () async { await _store.deleteSession(s.id); await _load(); }),
+            trailing: IconButton(tooltip: 'Delete conversation', icon: const Icon(Icons.delete_outline), onPressed: () async { await _store.deleteSession(s.id); await _load(); }),
           ));
         }),
   );
