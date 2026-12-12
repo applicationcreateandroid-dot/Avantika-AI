@@ -112,6 +112,37 @@ class _MainShellState extends State<MainShell> {
   }
   int get _navSelection => _page == 0 ? 0 : _page == 1 ? 1 : _page == 2 ? 3 : 4;
 
+  Future<void> _openVoiceModePage() async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => Scaffold(
+        appBar: AppBar(
+          title: const Text('Voice & AI Models', style: TextStyle(fontWeight: FontWeight.w800)),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_rounded),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+          actions: [
+            IconButton(
+              tooltip: 'Voice settings',
+              icon: const Icon(Icons.tune_rounded),
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                backgroundColor: Theme.of(context).colorScheme.surface,
+                builder: (sheetContext) => const SafeArea(
+                  child: Padding(
+                    padding: EdgeInsets.all(18),
+                    child: Text('Voice preferences are available on the Voice Studio page.'),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        body: const SafeArea(child: VoiceScreen()),
+      ),
+    ));
+  }
+
   Future<void> _openVoice({bool autoListen = false}) async {
     if (_voiceOpen) {
       Navigator.of(context).pop();
@@ -138,7 +169,7 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
-    final pages = [HomeScreen(onChatTap: () => setState(() => _page = 1), onSettingsTap: () => setState(() => _page = 3), onVoiceTap: _openVoice, orbStyle: _orbStyle), const ChatScreen(), const HistoryScreen(), SettingsScreen(orbStyle: _orbStyle, onOrbStyleChanged: _setOrbStyle, onVoiceTap: _openVoice, accentIndex: _accentIndex, onAccentChanged: _setAccent)];
+    final pages = [HomeScreen(onChatTap: () => setState(() => _page = 1), onSettingsTap: () => setState(() => _page = 3), onVoiceTap: _openVoice, orbStyle: _orbStyle), const ChatScreen(), const HistoryScreen(), SettingsScreen(orbStyle: _orbStyle, onOrbStyleChanged: _setOrbStyle, onVoiceTap: _openVoiceModePage, accentIndex: _accentIndex, onAccentChanged: _setAccent)];
     return Scaffold(
       appBar: AppBar(
         backgroundColor: _bg,
