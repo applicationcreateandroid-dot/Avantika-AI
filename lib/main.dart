@@ -221,7 +221,7 @@ class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.onChatTap, required this.onSettingsTap, required this.onVoiceTap, required this.orbStyle});
   final VoidCallback onChatTap, onSettingsTap, onVoiceTap;
   final int orbStyle;
-  static const red = Color(0xFFFF3155);
+  static Color get red => AvantikaAppearance.accent;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
@@ -234,7 +234,7 @@ class HomeScreen extends StatelessWidget {
         Row(children: [
           const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('AVANTIKA AI', style: TextStyle(color: red, fontSize: 10, letterSpacing: 2.3, fontWeight: FontWeight.w900)),
-            SizedBox(height: 4), Text('Your personal AI companion', style: TextStyle(color: Colors.white54, fontSize: 11)),
+            SizedBox(height: 4), Text('Your personal AI companion', style: TextStyle(color: AvantikaAppearance.mutedText, fontSize: 11)),
           ])),
           _HomeIcon(icon: Icons.tune_rounded, onTap: onSettingsTap),
         ]),
@@ -243,7 +243,7 @@ class HomeScreen extends StatelessWidget {
         const SizedBox(height: 3),
         const Center(child: Text("I'm Avantika", style: TextStyle(color: Color(0xFFFF7188), fontSize: 14, fontWeight: FontWeight.w700))),
         const SizedBox(height: 3),
-        const Center(child: Text('How can I help you today?', style: TextStyle(color: Colors.white60, fontSize: 11))),
+        const Center(child: Text('How can I help you today?', style: TextStyle(color: AvantikaAppearance.mutedText, fontSize: 11))),
         Center(child: SizedBox(height: compact ? 214 : 246, child: Stack(alignment: Alignment.center, children: [
           Container(width: compact ? 188 : 220, height: compact ? 188 : 220, decoration: BoxDecoration(shape: BoxShape.circle,
             gradient: RadialGradient(colors: [red.withOpacity(.20), red.withOpacity(.06), Colors.transparent]),
@@ -261,10 +261,10 @@ class HomeScreen extends StatelessWidget {
         ]))),
         const SizedBox(height: 8),
         InkWell(onTap: onChatTap, borderRadius: BorderRadius.circular(28), child: Container(
-          padding: const EdgeInsets.all(11), decoration: BoxDecoration(color: const Color(0xFF15151D), borderRadius: BorderRadius.circular(28), border: Border.all(color: Colors.white.withOpacity(.14))),
+          padding: const EdgeInsets.all(11), decoration: BoxDecoration(color: AvantikaAppearance.surface, borderRadius: BorderRadius.circular(28), border: Border.all(color: AvantikaAppearance.mutedText.withOpacity(.22))),
           child: Row(children: [
-            const Icon(Icons.attach_file_rounded, color: Colors.white54, size: 19), const SizedBox(width: 10),
-            const Expanded(child: Text('Type a message...', style: TextStyle(color: Colors.white38, fontSize: 12))),
+            Icon(Icons.attach_file_rounded, color: AvantikaAppearance.mutedText, size: 19), const SizedBox(width: 10),
+            const Expanded(child: Text('Type a message...', style: TextStyle(color: AvantikaAppearance.mutedText, fontSize: 12))),
             Container(width: 34, height: 34, decoration: const BoxDecoration(color: red, shape: BoxShape.circle), child: const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 19)),
           ]))),
         const SizedBox(height: 18),
@@ -281,7 +281,7 @@ class HomeScreen extends StatelessWidget {
         }),
         const SizedBox(height: 9),
         const SizedBox(height: 16),
-        Container(padding: const EdgeInsets.all(17), decoration: BoxDecoration(color: const Color(0xFF191923), borderRadius: BorderRadius.circular(21), border: Border.all(color: red.withOpacity(.32))),
+        Container(padding: const EdgeInsets.all(17), decoration: BoxDecoration(color: AvantikaAppearance.surface, borderRadius: BorderRadius.circular(21), border: Border.all(color: red.withOpacity(.32))),
           child: const Row(children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('AVANTIKA INSIGHT', style: TextStyle(color: Color(0xFFFF7188), fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w800)),
@@ -298,9 +298,9 @@ class _HomeIcon extends StatelessWidget {
   final IconData icon; final VoidCallback onTap; final bool active;
   @override
   Widget build(BuildContext context) => InkWell(onTap: onTap, borderRadius: BorderRadius.circular(13), child: Container(
-    width: 42, height: 42, decoration: BoxDecoration(color: const Color(0xFF171720), borderRadius: BorderRadius.circular(13),
-      border: Border.all(color: active ? HomeScreen.red.withOpacity(.65) : Colors.white.withOpacity(.15))),
-    child: Icon(icon, color: active ? const Color(0xFFFF526D) : Colors.white70, size: 20)));
+    width: 42, height: 42, decoration: BoxDecoration(color: AvantikaAppearance.surface, borderRadius: BorderRadius.circular(13),
+      border: Border.all(color: active ? HomeScreen.red.withOpacity(.65) : AvantikaAppearance.mutedText.withOpacity(.2))),
+    child: Icon(icon, color: active ? AvantikaAppearance.accent : AvantikaAppearance.mutedText, size: 20)));
 }
 
 class _HomeFeature extends StatelessWidget {
@@ -308,12 +308,12 @@ class _HomeFeature extends StatelessWidget {
   final IconData icon; final String title, subtitle; final VoidCallback onTap;
   @override
   Widget build(BuildContext context) => InkWell(onTap: onTap, borderRadius: BorderRadius.circular(19), child: Container(
-    height: 104, padding: const EdgeInsets.all(13), decoration: BoxDecoration(color: const Color(0xFF191923), borderRadius: BorderRadius.circular(19),
-      border: Border.all(color: Colors.white.withOpacity(.09)), boxShadow: [BoxShadow(color: Colors.black.withOpacity(.18), blurRadius: 12, offset: const Offset(0, 5))]),
+    height: 104, padding: const EdgeInsets.all(13), decoration: BoxDecoration(color: AvantikaAppearance.surface, borderRadius: BorderRadius.circular(19),
+      border: Border.all(color: AvantikaAppearance.mutedText.withOpacity(.18)), boxShadow: [BoxShadow(color: Colors.black.withOpacity(.18), blurRadius: 12, offset: const Offset(0, 5))]),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Icon(icon, color: HomeScreen.red, size: 21), const Spacer(),
+      Icon(icon, color: AvantikaAppearance.accent, size: 21), const Spacer(),
       Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-      const SizedBox(height: 3), Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white38, fontSize: 9)),
+      const SizedBox(height: 3), Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: AvantikaAppearance.mutedText, fontSize: 9)),
     ])));
 }
 
@@ -322,13 +322,13 @@ class _HomeWide extends StatelessWidget {
   final IconData icon; final String title, subtitle; final VoidCallback onTap;
   @override
   Widget build(BuildContext context) => InkWell(onTap: onTap, borderRadius: BorderRadius.circular(19), child: Container(
-    padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: const Color(0xFF191923), borderRadius: BorderRadius.circular(19), border: Border.all(color: HomeScreen.red.withOpacity(.23))),
+    padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: AvantikaAppearance.surface, borderRadius: BorderRadius.circular(19), border: Border.all(color: HomeScreen.red.withOpacity(.23))),
     child: Row(children: [
-      Icon(icon, color: const Color(0xFFFF526D), size: 23), const SizedBox(width: 13),
+      Icon(icon, color: AvantikaAppearance.accent, size: 23), const SizedBox(width: 13),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)), const SizedBox(height: 3),
         Text(subtitle, style: const TextStyle(color: Colors.white38, fontSize: 10)),
-      ])), const Icon(Icons.chevron_right_rounded, color: Colors.white38),
+      ])), Icon(Icons.chevron_right_rounded, color: AvantikaAppearance.mutedText),
     ])));
 }
 
@@ -1215,7 +1215,7 @@ class _NotificationAccessCardState extends State<NotificationAccessCard> {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: const Color(0xFF17243B),
+        backgroundColor: AvantikaAppearance.surface,
         title: const Text('Prepare WhatsApp reply'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
