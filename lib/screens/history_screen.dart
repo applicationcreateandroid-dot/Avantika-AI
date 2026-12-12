@@ -19,6 +19,19 @@ class _HistoryScreenState extends State<HistoryScreen> {
     if (mounted) setState(() { _sessions = sessions; _loading = false; });
   }
 
+  Future<void> _deleteConversation(ChatSession session) async {
+    final confirm = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
+      backgroundColor: const Color(0xFF17243B),
+      title: const Text('Delete conversation?'),
+      content: Text('“${session.title}” will be removed from this device.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+        FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
+      ],
+    ));
+    if (confirm == true) { await _store.deleteSession(session.id); await _load(); }
+  }
+
   Future<void> _showConversation(ChatSession session) async {
     await showDialog<void>(context: context, builder: (dialogContext) => AlertDialog(
       backgroundColor: const Color(0xFF17243B),
@@ -48,8 +61,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
             onTap: () => _showConversation(s),
             leading: const Icon(Icons.chat_bubble_outline, color: Color(0xFF55D9F5)),
             title: Text(s.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-            subtitle: Text('${s.messages.length} messages • ${s.updatedAt.toLocal()}'),
-            trailing: IconButton(tooltip: 'Delete conversation', icon: const Icon(Icons.delete_outline), onPressed: () async { await _store.deleteSession(s.id); await _load(); }),
+            subtitle: Text('${s.messages.length} messages • ${s.updatedAt.toLocal().day.toString().padLeft(2, '0')}/${s.updatedAt.toLocal().month.toString().padLeft(2, '0')}/${s.updatedAt.toLocal().year}  ${TimeOfDay.fromDateTime(s.updatedAt.toLocal()).format(context)}'),
+            trailing: IconButton(tooltip: 'Delete conversation', icon: const Icon(Icons.delete_outline), onPressed: () => _deleteConversation(s)),
           ));
         }),
   );
