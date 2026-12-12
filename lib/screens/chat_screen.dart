@@ -299,7 +299,7 @@ class _ChatScreenState extends State<ChatScreen> {
     Padding(padding: const EdgeInsets.fromLTRB(14, 8, 14, 14), child: _glass(
       radius: 25, padding: const EdgeInsets.fromLTRB(14, 5, 6, 5),
       child: Row(children: [
-        const Icon(Icons.add_circle_outline_rounded, color: Colors.white54, size: 22),
+        IconButton(tooltip: 'Open AI tools and attachments', onPressed: _openTools, padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 28, minHeight: 40), icon: const Icon(Icons.add_circle_outline_rounded, color: Colors.white54, size: 22)),
         const SizedBox(width: 10),
         Expanded(child: TextField(controller: _input, minLines: 1, maxLines: 4,
           textInputAction: TextInputAction.send, onSubmitted: (_) => _send(),
