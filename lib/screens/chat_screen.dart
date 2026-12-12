@@ -14,11 +14,12 @@ import 'coding_assistant_screen.dart';
 import 'security_center_screen.dart';
 import 'multi_agent_screen.dart';
 import '../widgets/avantika_avatar.dart';
+import '../theme/avantika_appearance.dart';
 
-const _cyan = Color(0xFF55D9F5);
+Color get _cyan => AvantikaAppearance.accent;
 const _blue = Color(0xFF548CFF);
 const _purple = Color(0xFF9A78FF);
-const _glassColor = Color(0xCC18233A);
+Color get _glassColor => AvantikaAppearance.surface.withOpacity(.82);
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key});
@@ -93,7 +94,7 @@ class _ChatScreenState extends State<ChatScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: const Color(0xFF17243B),
+          backgroundColor: AvantikaAppearance.surface,
           title: const Row(children: [Icon(Icons.translate_rounded, color: _cyan), SizedBox(width: 9), Text('Live Translator')]),
           content: SizedBox(
             width: 420,
@@ -231,7 +232,7 @@ class _ChatScreenState extends State<ChatScreen> {
       filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
       child: Container(padding: padding, decoration: BoxDecoration(
         color: _glassColor, borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: Colors.white.withOpacity(.12)),
+        border: Border.all(color: AvantikaAppearance.mutedText.withOpacity(.18)),
       ), child: child),
     ));
 
