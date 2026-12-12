@@ -404,7 +404,7 @@ class _VoiceScreenState extends State<VoiceScreen> {
         style: TextStyle(fontSize: 23, fontWeight: FontWeight.w800)),
       const SizedBox(height: 5),
       Text(_modes[_mode].title + ' • ' + (_locale == 'hi_IN' ? 'Hindi' : _locale == 'en_IN' ? 'English' : 'Auto language'),
-        textAlign: TextAlign.center, style: const TextStyle(color: AvantikaAppearance.mutedText, fontSize: 12)),
+        textAlign: TextAlign.center, style: TextStyle(color: AvantikaAppearance.mutedText, fontSize: 12)),
       const SizedBox(height: 16),
       _ModeGallery(selected: _mode, onSelect: _selectMode),
       const SizedBox(height: 18),
@@ -446,7 +446,7 @@ class _VoiceScreenState extends State<VoiceScreen> {
       const SizedBox(height: 14),
       _settingsCard(),
       const SizedBox(height: 12),
-      const Text('Live Conversation works while this voice panel is open. “Hey Avantika” and Background Voice need a separate Android wake-word / foreground-service implementation and are not active yet.',
+      Text('Live Conversation works while this voice panel is open. “Hey Avantika” and Background Voice need a separate Android wake-word / foreground-service implementation and are not active yet.',
         textAlign: TextAlign.center, style: TextStyle(color: AvantikaAppearance.mutedText, fontSize: 11, height: 1.45)),
     ],
   );
