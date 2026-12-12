@@ -265,7 +265,7 @@ class HomeScreen extends StatelessWidget {
           child: Row(children: [
             Icon(Icons.attach_file_rounded, color: AvantikaAppearance.mutedText, size: 19), const SizedBox(width: 10),
             const Expanded(child: Text('Type a message...', style: TextStyle(color: AvantikaAppearance.mutedText, fontSize: 12))),
-            Container(width: 34, height: 34, decoration: const BoxDecoration(color: red, shape: BoxShape.circle), child: const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 19)),
+            Container(width: 34, height: 34, decoration: BoxDecoration(color: red, shape: BoxShape.circle), child: const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 19)),
           ]))),
         const SizedBox(height: 18),
         const Text('MORE', style: TextStyle(color: Colors.white70, fontSize: 11, letterSpacing: 1.5, fontWeight: FontWeight.w800)),
