@@ -12,10 +12,10 @@ import '../services/user_memory_store.dart';
 import '../services/reminder_service.dart';
 import '../theme/avantika_appearance.dart';
 
-Color get _cyan => AvantikaAppearance.accent;
-Color get _blue => AvantikaAppearance.accent;
-Color get _purple => AvantikaAppearance.accent;
-Color get _bg => AvantikaAppearance.background;
+const _cyan = Color(0xFF55D9F5);
+const _blue = Color(0xFF548CFF);
+const _purple = Color(0xFF9B8CFF);
+const _bg = Color(0xFF080D1B);
 
 class _VoiceMode {
   const _VoiceMode(this.title, this.subtitle, this.icon, {this.available = true});
