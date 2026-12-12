@@ -64,7 +64,34 @@ class AvantikaAppearance {
       ),
       appBarTheme: AppBarTheme(backgroundColor: background, foregroundColor: text),
       dialogTheme: DialogThemeData(backgroundColor: surface),
-      cardTheme: CardThemeData(color: surface),
+      cardTheme: CardThemeData(color: surface, surfaceTintColor: Colors.transparent),
+      iconTheme: IconThemeData(color: accent),
+      primaryIconTheme: IconThemeData(color: text),
+      listTileTheme: ListTileThemeData(
+        iconColor: accent, textColor: text,
+        tileColor: surface.withOpacity(.45),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+      dividerTheme: DividerThemeData(color: mutedText.withOpacity(.22), thickness: 1),
+      sliderTheme: SliderThemeData(
+        activeTrackColor: accent, thumbColor: accent,
+        inactiveTrackColor: mutedText.withOpacity(.25),
+        overlayColor: accent.withOpacity(.12),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: surface, selectedColor: accent.withOpacity(.18),
+        secondarySelectedColor: accent.withOpacity(.22),
+        labelStyle: TextStyle(color: text), side: BorderSide(color: mutedText.withOpacity(.25)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: surface, contentTextStyle: TextStyle(color: text),
+        behavior: SnackBarBehavior.floating,
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: accent),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(backgroundColor: accent, foregroundColor: light ? Colors.white : const Color(0xFF07111D)),
+      ),
       inputDecorationTheme: InputDecorationTheme(
         labelStyle: TextStyle(color: mutedText),
         hintStyle: TextStyle(color: mutedText),
