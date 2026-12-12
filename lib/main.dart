@@ -118,7 +118,7 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
-    final pages = [HomeScreen(onChatTap: () => setState(() => _page = 1), onSettingsTap: () => setState(() => _page = 3), onVoiceTap: _openVoice, orbStyle: _orbStyle), const ChatScreen(), const HistoryScreen(), SettingsScreen(orbStyle: _orbStyle, onOrbStyleChanged: _setOrbStyle)];
+    final pages = [HomeScreen(onChatTap: () => setState(() => _page = 1), onSettingsTap: () => setState(() => _page = 3), onVoiceTap: _openVoice, orbStyle: _orbStyle), const ChatScreen(), const HistoryScreen(), SettingsScreen(orbStyle: _orbStyle, onOrbStyleChanged: _setOrbStyle, onVoiceTap: _openVoice)];
     return Scaffold(
       appBar: AppBar(
         backgroundColor: _bg,
@@ -739,9 +739,10 @@ class _QuickTile extends StatelessWidget {
 }
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key, required this.orbStyle, required this.onOrbStyleChanged});
+  const SettingsScreen({super.key, required this.orbStyle, required this.onOrbStyleChanged, required this.onVoiceTap});
   final int orbStyle;
   final ValueChanged<int> onOrbStyleChanged;
+  final VoidCallback onVoiceTap;
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
@@ -829,7 +830,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _section('Language & Voice', 'Speech and language preferences'),
     _PreferenceTile(icon: Icons.language_rounded, title: 'Language', value: _language, onTap: _chooseLanguage),
     const SizedBox(height: 7),
-    const _PreferenceTile(icon: Icons.record_voice_over_rounded, title: 'Voice', value: 'Installed Android voices'),
+    _PreferenceTile(icon: Icons.record_voice_over_rounded, title: 'Voice', value: 'Open Voice Studio • language, voice type and speed', onTap: widget.onVoiceTap),
     _section('Reminders', 'Manage scheduled reminders'),
     const SmartReminderCard(),
     _section('Background Assistant', 'Wake phrase and notification access'),
