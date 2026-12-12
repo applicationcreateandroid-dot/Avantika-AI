@@ -216,10 +216,10 @@ class HomeScreen extends StatelessWidget {
         const SizedBox(height: 3),
         const Center(child: Text('How can I help you today?', style: TextStyle(color: Colors.white60, fontSize: 11))),
         Center(child: SizedBox(height: compact ? 214 : 246, child: Stack(alignment: Alignment.center, children: [
-          Container(width: 220, height: 220, decoration: BoxDecoration(shape: BoxShape.circle,
+          Container(width: compact ? 188 : 220, height: compact ? 188 : 220, decoration: BoxDecoration(shape: BoxShape.circle,
             gradient: RadialGradient(colors: [red.withOpacity(.20), red.withOpacity(.06), Colors.transparent]),
             boxShadow: [BoxShadow(color: red.withOpacity(.25), blurRadius: 42, spreadRadius: 5)])),
-          Container(width: 206, height: 206, decoration: BoxDecoration(shape: BoxShape.circle,
+          Container(width: compact ? 176 : 206, height: compact ? 176 : 206, decoration: BoxDecoration(shape: BoxShape.circle,
             border: Border.all(color: red.withOpacity(.55), width: 1.5),
             boxShadow: [BoxShadow(color: red.withOpacity(.18), blurRadius: 18)])),
           Transform.scale(scale: compact ? .86 : .96, child: _AssistantOrb(style: orbStyle)),
