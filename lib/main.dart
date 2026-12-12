@@ -748,6 +748,23 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   int _mode = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadAssistantMode();
+  }
+
+  Future<void> _loadAssistantMode() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (mounted) setState(() => _mode = (prefs.getInt('avantika_assistant_mode') ?? 0).clamp(0, 4).toInt());
+  }
+
+  Future<void> _setAssistantMode(int index) async {
+    setState(() => _mode = index);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('avantika_assistant_mode', index);
+  }
   static const _modes = [
     ('Assistant', 'Everyday help and general questions', Icons.auto_awesome_rounded),
     ('Study', 'Learn topics with simple explanations', Icons.school_rounded),
@@ -779,7 +796,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     const Text('Everything in its place. Make Avantika your own.', style: TextStyle(color: Colors.white54, fontSize: 12)),
     _section('Assistant', 'Choose how Avantika responds'),
     for (int i = 0; i < _modes.length; i++) ...[
-      _ModeTile(icon: _modes[i].$3, title: _modes[i].$1, subtitle: _modes[i].$2, selected: _mode == i, onTap: () => setState(() => _mode = i)),
+      _ModeTile(icon: _modes[i].$3, title: _modes[i].$1, subtitle: _modes[i].$2, selected: _mode == i, onTap: () => _setAssistantMode(i)),
       const SizedBox(height: 7),
     ],
     _section('Appearance', 'Personalise the assistant core and app look'),
