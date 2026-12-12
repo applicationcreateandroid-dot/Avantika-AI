@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/chat_history_store.dart';
+import '../theme/avantika_appearance.dart';
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
@@ -21,7 +22,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   Future<void> _deleteConversation(ChatSession session) async {
     final confirm = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
-      backgroundColor: const Color(0xFF17243B),
+      backgroundColor: AvantikaAppearance.surface,
       title: const Text('Delete conversation?'),
       content: Text('“${session.title}” will be removed from this device.'),
       actions: [
@@ -57,9 +58,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
       ? ListView(children: const [SizedBox(height: 150), Icon(Icons.history, size: 48, color: Color(0xFF55D9F5)), SizedBox(height: 12), Center(child: Text('No saved conversations yet', style: TextStyle(color: Colors.white60)))])
       : ListView.builder(padding: const EdgeInsets.all(16), itemCount: _sessions.length, itemBuilder: (context, i) {
           final s = _sessions[i];
-          return Card(color: const Color(0xFF18233A), child: ListTile(
+          return Card(color: AvantikaAppearance.surface, child: ListTile(
             onTap: () => _showConversation(s),
-            leading: const Icon(Icons.chat_bubble_outline, color: Color(0xFF55D9F5)),
+            leading: Icon(Icons.chat_bubble_outline, color: AvantikaAppearance.accent),
             title: Text(s.title, maxLines: 1, overflow: TextOverflow.ellipsis),
             subtitle: Text('${s.messages.length} messages • ${s.updatedAt.toLocal().day.toString().padLeft(2, '0')}/${s.updatedAt.toLocal().month.toString().padLeft(2, '0')}/${s.updatedAt.toLocal().year}  ${TimeOfDay.fromDateTime(s.updatedAt.toLocal()).format(context)}'),
             trailing: IconButton(tooltip: 'Delete conversation', icon: const Icon(Icons.delete_outline), onPressed: () => _deleteConversation(s)),
