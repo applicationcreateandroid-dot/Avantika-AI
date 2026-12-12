@@ -16,7 +16,7 @@ import 'multi_agent_screen.dart';
 import '../widgets/avantika_avatar.dart';
 import '../theme/avantika_appearance.dart';
 
-Color get _cyan => AvantikaAppearance.accent;
+const _cyan = Color(0xFF55D9F5);
 const _blue = Color(0xFF548CFF);
 const _purple = Color(0xFF9A78FF);
 Color get _glassColor => AvantikaAppearance.surface.withOpacity(.82);
