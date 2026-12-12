@@ -55,7 +55,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Widget build(BuildContext context) => RefreshIndicator(
     onRefresh: _load,
     child: _loading ? const Center(child: CircularProgressIndicator()) : _sessions.isEmpty
-      ? ListView(children: const [SizedBox(height: 150), Icon(Icons.history, size: 48, color: Color(0xFF55D9F5)), SizedBox(height: 12), Center(child: Text('No saved conversations yet', style: TextStyle(color: AvantikaAppearance.mutedText)))])
+      ? ListView(children: [const SizedBox(height: 150), const Icon(Icons.history, size: 48, color: Color(0xFF55D9F5)), const SizedBox(height: 12), Center(child: Text('No saved conversations yet', style: TextStyle(color: AvantikaAppearance.mutedText)))])
       : ListView.builder(padding: const EdgeInsets.all(16), itemCount: _sessions.length, itemBuilder: (context, i) {
           final s = _sessions[i];
           return Card(color: AvantikaAppearance.surface, child: ListTile(
